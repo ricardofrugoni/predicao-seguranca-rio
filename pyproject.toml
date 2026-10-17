@@ -1,20 +1,7 @@
-[tool.pylsp-mypy]
-enabled = false
-
-[tool.pylsp-rope]
-enabled = false
-
-[tool.pylsp-mccabe]
-enabled = false
-
-[tool.pylsp-flake8]
-enabled = false
-
-[tool.pylsp-pylint]
-enabled = false
-
-[tool.pylsp-pycodestyle]
-enabled = false
-
-[tool.pylsp-pyflakes]
-enabled = false
+[project]
+name = "predicao-seguranca-rio"
+version = "0.1.0"
+requires-python = ">=3.13"
+dependencies = [
+    "pandas>=3.0.6",
+]

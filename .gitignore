@@ -99,5 +99,15 @@ tmp/
 .DS_Store
 Thumbs.db
 
-
-
+# Local SDD documents (Markdown workflow; no framework installed)
+[Ss][Pp][Ee][Cc].md
+[Aa][Gg][Ee][Nn][Tt].md
+[Aa][Gg][Ee][Nn][Tt][Ss].md
+/[Pp][Ll][Aa][Nn].md
+/[Tt][Aa][Ss][Kk][Ss].md
+/[Dd][Ee][Ss][Ii][Gg][Nn].md
+/[Rr][Ee][Qq][Uu][Ii][Rr][Ee][Mm][Ee][Nn][Tt][Ss].md
+/[Dd][Ee][Cc][Ii][Ss][Ii][Oo][Nn][Ss].md
+/[Ss][Dd][Dd]/
+/.[Ss][Dd][Dd]/
+/[Ss][Pp][Ee][Cc][Ss]/

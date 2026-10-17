@@ -1,444 +1,90 @@
-# 🔮 Sistema de Análise Preditiva de Violência no Rio de Janeiro
+# Predição de segurança no Rio de Janeiro
 
-[![Streamlit App](https://img.shields.io/badge/Streamlit-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)](https://seguranca-rio-preditiva.streamlit.app)
-[![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://python.org)
-[![R](https://img.shields.io/badge/R-276DC3?style=for-the-badge&logo=r&logoColor=white)](https://r-project.org)
-[![License](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](LICENSE)
+Projeto de previsão mensal de registros de segurança pública com dados do Instituto de Segurança Pública do Rio de Janeiro (ISP). A primeira entrega avalia roubo de rua no município do Rio de Janeiro, com validação temporal e preservação dos dados brutos.
 
-Sistema completo de análise preditiva de violência no município do Rio de Janeiro, combinando **Python** e **R** em uma arquitetura híbrida otimizada.
+O método escolhido foi avaliado retrospectivamente. O dashboard e a operação prospectiva ainda não foram implementados.
 
-## 🌐 **Acesse a Aplicação Online**
-**[https://seguranca-rio-preditiva.streamlit.app](https://seguranca-rio-preditiva.streamlit.app)**
+## Problema e método escolhido
 
-## 🚀 Características Principais
+- Alvo: `roubo_rua`, na capital, código municipal `3304557`.
+- Horizonte: `t+2`, sendo `t` o último mês observado.
+- Previsão: valor observado em `t`, sem ajuste de parâmetros.
+- Unidade: quantidade de registros em um único mês-alvo, não a soma de dois meses.
 
-- **8 Modelos Preditivos**: ARIMA, SARIMA, Prophet, XGBoost, Random Forest, LSTM, Gradient Boosting, Ensemble
-- **Análise Temporal Avançada**: Séries temporais, tendências e sazonalidade
-- **Interface Interativa**: Dashboard Streamlit profissional
-- **Visualizações Dinâmicas**: Gráficos Plotly interativos
-- **Cache Inteligente**: Performance máxima
-- **Deploy Fácil**: Streamlit Cloud compatível
+Exemplo: com dados até novembro, prever janeiro usando o valor de novembro. Para uma emissão operacional, os dados de novembro precisam estar publicados em dezembro, antes do início de janeiro. Se houver atraso, cancelar a emissão sem mudar o horizonte.
 
-## 📊 Status do Projeto
+No desenvolvimento foram comparados último valor, sazonal ingênuo, média de três meses e média de 12 meses. A regressão linear direta com um preditor também foi avaliada, mas teve MAE maior que o último valor. Não foi utilizado ensemble.
 
-| Componente | Status | Descrição |
-|------------|--------|-----------|
-| 🏠 Dashboard Principal | ✅ Funcionando | Interface Streamlit completa |
-| 🤖 Modelos ML | ✅ Funcionando | 8 modelos implementados |
-| 📈 Análise Temporal | ✅ Funcionando | Gráficos e séries temporais |
-| 🔍 Visualizações | ✅ Funcionando | Plotly interativos |
-| 🚀 Deploy | ✅ Online | Streamlit Cloud ativo |
-| 📚 Documentação | ✅ Completa | README + guias detalhados |
+## Validação e resultados
 
-## 🛠️ Tecnologias Utilizadas
+O protocolo usa origens móveis mensais e histórico disponível somente até cada origem. A receita permanece fixa; observações de meses anteriores podem entrar em previsões posteriores, sem retreino.
 
-### 🐍 Python
-- **Streamlit** - Interface web interativa
-- **Pandas/NumPy** - Manipulação de dados
-- **Plotly** - Visualizações dinâmicas
-- **Scikit-learn** - Machine Learning
-- **TensorFlow/Keras** - Deep Learning
-- **Statsmodels** - Séries temporais
-- **Prophet** - Previsão de séries temporais (Facebook)
-- **XGBoost** - Gradient Boosting otimizado
+| Etapa | Meses-alvo | Origens | MAE do último valor |
+|---|---|---:|---:|
+| Desenvolvimento | Janeiro/2018 a outubro/2023 | 70 | 384,26 |
+| Avaliação final | Janeiro/2024 a dezembro/2025 | 24 | 246,54 |
 
-### ☁️ Deploy
-- **Streamlit Cloud** - Hospedagem gratuita
-- **GitHub** - Controle de versão
-- **Docker** - Containerização (opcional)
+Resultados da avaliação final, com 24/24 origens válidas e zero falhas:
 
-## 📋 Índice
+| Método | MAE | RMSE | Viés | MASE |
+|---|---:|---:|---:|---:|
+| Último valor, escolhido | 246,54 | 346,48 | −5,29 | 0,297 |
+| Sazonal ingênuo, referência fixa | 449,54 | 548,13 | −284,29 | 0,541 |
 
-- [Instalação](#-instalação)
-- [Estrutura do Projeto](#-estrutura-do-projeto)
-- [Como Usar](#-como-usar)
-- [Modelos Disponíveis](#-modelos-disponíveis)
-- [Exemplos Práticos](#-exemplos-práticos)
-- [Troubleshooting](#-troubleshooting)
+O último valor reduziu o MAE em 45,16% frente à referência sazonal. Seu MAE foi 183,00 em 2024 e 310,08 em 2025. MAE e RMSE estão em registros por mês; viés é previsão menos observado. A escala do MASE é calculada apenas no histórico permitido de cada origem.
 
-## 🔧 Instalação
+A reserva 2024–2025 foi consumida para esta versão. Não será reapresentada como teste independente de uma receita alterada. As extensões de 2026 continuam sem avaliação preditiva.
 
-### Passo 1: Clone o Repositório
-```bash
-git clone https://github.com/ricardofrugoni/seguranca-rio-analise-preditiva.git
-cd seguranca-rio-analise-preditiva
+O benchmark local do método escolhido, em três origens de desenvolvimento, atendeu aos limites definidos de inferência, emissão e memória. O maior p95 de emissão foi 1,143 s e o pico máximo de memória foi 25,32 MiB. Esses resultados não representam um SLA de produção.
+
+## Dados e limitações
+
+A entrada atual é o CSV oficial municipal do ISP, mantido localmente em `data/raw/BaseMunicipioMensal.csv`. Não há integração por API no fluxo avaliado.
+
+Os dados brutos foram preservados. O indicador `roubo_rua` corresponde à soma de roubo a transeunte, roubo de celular e roubo em coletivo. Agregados, sobreposições e divergências em outros indicadores foram investigados sem corrigir os valores publicados na fonte.
+
+A avaliação utiliza um snapshot revisado, sem reconstruir as versões disponíveis em cada emissão histórica. A análise exploratória já havia examinado períodos posteriores; portanto, a reserva não é um conjunto totalmente intocado. Fase 3 não significa que o registro seja imutável.
+
+Os resultados não demonstram causalidade ou utilidade operacional. A validação prospectiva de publicação e emissão permanece pendente.
+
+## Organização
+
+```text
+scripts/          Coleta exploratória, avaliações e benchmark
+tests/           Testes de cortes temporais, métricas e falhas
+data/raw/        Dados brutos locais, ignorados pelo Git
+sdd/             Decisões e artefatos locais, ignorados pelo Git
+SPEC.md          Especificação local, ignorada pelo Git
+pyproject.toml   Configuração Python e dependências
+uv.lock          Versões das dependências
 ```
 
-### Passo 2: Crie Ambiente Virtual
-```bash
-# Windows
-python -m venv venv
-venv\Scripts\activate
+Os avaliadores estão em `scripts/avaliar_baselines.py`, `scripts/avaliar_regressao.py` e `scripts/avaliar_reserva.py`. O benchmark está em `scripts/medir_suficiencia.py`.
 
-# Linux/Mac
-python3 -m venv venv
-source venv/bin/activate
+A avaliação usa a biblioteca padrão do Python. O projeto declara pandas para a leitura e exploração dos dados. O script `scripts/baixar_isp.py` realiza coleta exploratória e sobrescreve o CSV de destino; não deve ser executado sobre o snapshot preservado.
+
+## Ambiente local
+
+Requisitos: Python 3.13 ou superior e uv. Na raiz do projeto:
+
+```sh
+uv sync --frozen
+uv run --no-sync python -B -m unittest discover -s tests -v
 ```
 
-### Passo 3: Instale Dependências Python
-```bash
-pip install --upgrade pip
-pip install -r requirements_hibrido.txt
-```
-**Tempo estimado**: 5-10 minutos
+A suíte passou nos 31 testes do ambiente local. A reprodução a partir de um clone limpo ainda depende de disponibilizar o snapshot e os contratos locais de execução, que não são versionados. Não substituir a fonte por um download atualizado para tentar reproduzir os números apresentados.
 
-### Passo 4: Verificar Instalação
-```bash
-python -c "import streamlit, pandas, tensorflow, xgboost; print('✅ Tudo OK!')"
-```
+Os resultados detalhados ficam localmente em `sdd/avaliacao_final_reserva_v1/`, incluindo previsões antes da pontuação, métricas anuais, cobertura, hashes e verificação independente. Os avaliadores recusam sobrescrever resultados existentes.
 
-## 📁 Estrutura do Projeto
+## Dashboard e próximos passos
 
-```
-seguranca-rio-analise-preditiva/
-│
-├── Home.py                          # 🏠 Página principal do Streamlit
-│
-├── pages/                           # 📑 Páginas do dashboard
-│   ├── 02_📈_Análise_Temporal.py    # Séries temporais e tendências
-│   └── 05_🤖_Modelos_Preditivos.py  # ⭐ 8 modelos ML
-│
-├── src/
-│   ├── r_scripts/                   # Scripts R
-│   │   ├── moran_analysis.R
-│   │   ├── kernel_density.R
-│   │   └── forecast.R
-│   │
-│   └── python_scripts/              # Scripts Python auxiliares
-│       ├── data_collection.py
-│       └── preprocessing.py
-│
-├── data/
-│   ├── raw/                         # Dados brutos
-│   ├── processed/                   # Dados processados
-│   ├── models/                      # Modelos treinados
-│   └── r_cache/                     # Cache das análises R
-│
-├── notebooks/                       # Jupyter notebooks
-│   ├── 01_coleta_dados.ipynb       # ⭐ Já criamos este
-│   ├── 02_eda.ipynb
-│   ├── 03_feature_engineering.ipynb
-│   └── 04_treinamento_modelos.ipynb
-│
-├── requirements_hibrido.txt         # Dependências Python
-├── packages.txt                     # Pacotes sistema (Streamlit Cloud)
-├── install_r.sh                     # Script instalação R
-├── README.md
-└── .gitignore
-```
+O dashboard não será desenvolvido em Streamlit. A tecnologia e a forma de publicação serão decididas ao final, conforme as necessidades da entrega.
 
-## 🎯 Como Usar
+Esta seção será atualizada com:
 
-### Opção 1: Executar Localmente
-```bash
-# 1. Ative o ambiente virtual
-source venv/bin/activate  # Linux/Mac
-# ou
-venv\Scripts\activate     # Windows
+- Tecnologia escolhida e motivo da decisão.
+- Visualizações e forma de apresentar previsões e limitações.
+- Origem dos dados exibidos e rotina de atualização.
+- Instruções de execução e endereço de acesso, quando houver.
 
-# 2. Execute o Streamlit
-streamlit run Home.py
-
-# 3. Abra o navegador em http://localhost:8501
-```
-
-### Opção 2: Deploy no Streamlit Cloud
-
-**Push para GitHub:**
-```bash
-git add .
-git commit -m "Sistema completo de análise preditiva"
-git push origin main
-```
-
-**Conecte ao Streamlit Cloud:**
-1. Acesse: https://streamlit.io/cloud
-2. Faça login com GitHub
-3. Clique em "New app"
-4. Selecione seu repositório
-5. Main file: `Home.py`
-6. Deploy!
-
-**URL pública será gerada:**
-```
-https://seguranca-rio-preditiva.streamlit.app
-```
-
-## 🤖 Modelos Disponíveis
-
-### 📊 Modelos Clássicos
-| Modelo | Descrição | Velocidade | Acurácia | Uso Ideal |
-|--------|-----------|------------|----------|-----------|
-| **ARIMA** | Auto-Regressive Integrated Moving Average | ⚡⚡⚡ | ⭐⭐⭐ | Séries estacionárias |
-| **SARIMA** | ARIMA com sazonalidade | ⚡⚡ | ⭐⭐⭐⭐ | Dados sazonais |
-| **Prophet** | Framework Facebook | ⚡⚡⚡ | ⭐⭐⭐⭐⭐ | Múltiplas sazonalidades |
-| **Exp Smoothing** | Suavização exponencial | ⚡⚡⚡⚡ | ⭐⭐⭐ | Tendências simples |
-
-### 🤖 Machine Learning
-| Modelo | Descrição | Velocidade | Acurácia | Uso Ideal |
-|--------|-----------|------------|----------|-----------|
-| **Random Forest** | Ensemble de árvores | ⚡⚡ | ⭐⭐⭐⭐ | Dados não-lineares |
-| **XGBoost** | Gradient Boosting otimizado | ⚡⚡⚡ | ⭐⭐⭐⭐⭐ | Competições, alta precisão |
-| **Gradient Boosting** | Boosting clássico | ⚡⚡ | ⭐⭐⭐⭐ | Balanço velocidade/acurácia |
-
-### 🧠 Deep Learning
-| Modelo | Descrição | Velocidade | Acurácia | Uso Ideal |
-|--------|-----------|------------|----------|-----------|
-| **LSTM** | Redes neurais recorrentes | ⚡ | ⭐⭐⭐⭐⭐ | Séries complexas, longas |
-
-### 🎯 Ensemble
-| Modelo | Descrição | Velocidade | Acurácia |
-|--------|-----------|------------|----------|
-| **Ensemble Avançado** | Combinação ponderada de todos | ⚡⚡ | ⭐⭐⭐⭐⭐ |
-
-## 💡 Exemplos Práticos
-
-### Exemplo 1: Previsão Rápida com Prophet
-```python
-import streamlit as st
-import pandas as pd
-from pages.05_🤖_Modelos_Preditivos import TraditionalModels
-
-# Carrega dados
-df = pd.read_csv('data/processed/crimes_consolidado.csv')
-
-# Filtra Homicídio Doloso na Zona Sul
-df_filtrado = df[
-    (df['tipo_crime'] == 'Homicídio Doloso') & 
-    (df['regiao_administrativa'] == 'Zona Sul')
-]
-
-# Prepara série temporal
-df_serie = df_filtrado.groupby('data')['total_ocorrencias'].sum().reset_index()
-df_serie.columns = ['data', 'valor']
-
-# Predição Prophet (6 meses)
-resultado = TraditionalModels.prophet_forecast(df_serie, horizonte=6)
-
-print("Previsões:", resultado['forecast'])
-print("Intervalo Confiança:", resultado['lower'], resultado['upper'])
-```
-
-### Exemplo 2: XGBoost com Features Customizadas
-```python
-from pages.05_🤖_Modelos_Preditivos import MLModels
-
-# Série temporal
-serie = df_filtrado['total_ocorrencias'].values
-
-# XGBoost com 12 lags
-resultado = MLModels.xgboost_forecast(
-    serie=serie,
-    horizonte=6,
-    n_lags=12
-)
-
-print("Previsão 6 meses:", resultado['forecast'])
-print("MAE:", resultado['mae'])
-print("Feature Importance:", resultado['feature_importance'])
-```
-
-### Exemplo 3: LSTM para Previsão de Longo Prazo
-```python
-from pages.05_🤖_Modelos_Preditivos import DeepLearningModels
-
-# LSTM - 12 meses de previsão
-resultado = DeepLearningModels.lstm_forecast(
-    serie=serie,
-    horizonte=12,
-    n_lags=24,  # Usa 24 meses de contexto
-    epochs=100
-)
-
-print("Previsão 12 meses:", resultado['forecast'])
-print("RMSE:", resultado['rmse'])
-```
-
-### Exemplo 4: Ensemble de Todos os Modelos
-```python
-from pages.05_🤖_Modelos_Preditivos import (
-    TraditionalModels, MLModels, DeepLearningModels, AdvancedEnsemble
-)
-
-# Executa múltiplos modelos
-resultados = [
-    TraditionalModels.prophet_forecast(df_serie, 6),
-    MLModels.xgboost_forecast(serie, 6, 12),
-    DeepLearningModels.lstm_forecast(serie, 6, 12, 50)
-]
-
-# Ensemble inteligente
-ensemble = AdvancedEnsemble.weighted_ensemble(resultados)
-
-print("Ensemble Forecast:", ensemble['forecast'])
-print("Pesos dos modelos:", ensemble['pesos'])
-print("Número de modelos:", ensemble['n_modelos'])
-```
-
-## 🔍 Troubleshooting
-
-### Problema: "No module named 'tensorflow'"
-**Solução:**
-```bash
-pip install tensorflow>=2.15.0
-
-# Se usar Mac M1/M2/M3:
-pip install tensorflow-macos tensorflow-metal
-```
-
-### Problema: "CUDA not available" (GPU não detectada)
-**Solução:**
-```bash
-# Verificar GPU
-nvidia-smi
-
-# Verificar TensorFlow
-python -c "import tensorflow as tf; print(tf.config.list_physical_devices('GPU'))"
-
-# Instalar versão CUDA
-pip install tensorflow[and-cuda]
-```
-
-### Problema: GeoPandas/Fiona falha na instalação
-**Windows:**
-```bash
-pip install pipwin
-pipwin install fiona
-pipwin install gdal
-pip install geopandas
-```
-
-**Linux:**
-```bash
-sudo apt-get install libgdal-dev libproj-dev libgeos-dev
-pip install geopandas
-```
-
-**Mac:**
-```bash
-brew install gdal
-pip install geopandas
-```
-
-### Problema: LSTM muito lento
-**Soluções:**
-
-1. **Reduzir epochs:**
-```python
-resultado = DeepLearningModels.lstm_forecast(serie, 6, 12, epochs=20)
-```
-
-2. **Usar GPU:**
-   - Instale CUDA + cuDNN
-   - TensorFlow detectará automaticamente
-
-3. **Alternativa - usar modelos mais leves:**
-```python
-# XGBoost é muito rápido e quase tão preciso
-resultado = MLModels.xgboost_forecast(serie, 6, 12)
-```
-
-### Problema: Streamlit lento/travando
-**Soluções:**
-
-1. **Use cache agressivo:**
-```python
-@st.cache_data(ttl=3600)  # Cache por 1 hora
-def funcao_pesada():
-    ...
-```
-
-2. **Desative modelos pesados:**
-   - Desmarque LSTM se não for necessário
-   - Use apenas Prophet + XGBoost para velocidade
-
-3. **Análises R - execute 1x:**
-   - Resultados são cacheados automaticamente
-   - Limpe cache apenas quando necessário
-
-## 📊 Performance Esperada
-
-### Tempo de Execução (série de 60 meses, horizonte 6 meses)
-| Modelo | CPU (i5) | CPU (M2) | GPU (RTX 3060) |
-|--------|----------|----------|----------------|
-| ARIMA | 0.5s | 0.3s | - |
-| Prophet | 2s | 1s | - |
-| XGBoost | 1s | 0.5s | - |
-| Random Forest | 3s | 1.5s | - |
-| LSTM (50 epochs) | 60s | 30s | 5s |
-| Ensemble | 5s | 2.5s | - |
-
-### Memória RAM Necessária
-- **Mínimo**: 8GB
-- **Recomendado**: 16GB
-- **Com LSTM**: 16GB+
-- **Streamlit Cloud**: 1GB (limitado)
-
-## 🎓 Recomendações de Uso
-
-### Para Análise Exploratória Rápida:
-- ✅ Prophet
-- ✅ ARIMA
-- ✅ Ensemble (sem LSTM)
-
-### Para Máxima Acurácia:
-- ✅ XGBoost
-- ✅ LSTM
-- ✅ Ensemble Completo
-
-### Para Produção/Deploy:
-- ✅ Prophet (rápido e robusto)
-- ✅ XGBoost (bom balanço)
-- ❌ Evite LSTM (lento sem GPU)
-
-### Para Apresentações:
-- ✅ Ensemble (impressiona)
-- ✅ Prophet (visualizações bonitas)
-- ✅ Feature Importance do XGBoost
-
-## 🤝 Contribuição
-
-Contribuições são bem-vindas! Para contribuir:
-
-1. **Fork** o repositório
-2. **Crie** uma branch para sua feature (`git checkout -b feature/nova-feature`)
-3. **Commit** suas mudanças (`git commit -m 'Adiciona nova feature'`)
-4. **Push** para a branch (`git push origin feature/nova-feature`)
-5. **Abra** um Pull Request
-
-### 🐛 Reportar Bugs
-- Use as [GitHub Issues](https://github.com/ricardofrugoni/seguranca-rio-analise-preditiva/issues)
-- Inclua descrição detalhada do problema
-- Adicione screenshots se possível
-
-### 💡 Sugestões
-- Use as [GitHub Discussions](https://github.com/ricardofrugoni/seguranca-rio-analise-preditiva/discussions)
-- Descreva sua ideia detalhadamente
-- Explique como isso beneficiaria o projeto
-
-## 📞 Suporte
-
-- **Issues**: https://github.com/ricardofrugoni/seguranca-rio-analise-preditiva/issues
-- **Documentação**: README.md completo
-- **Email**: rfrugoni@provion.com.br
-
-## 🎉 Pronto!
-
-Seu sistema está completo com:
-- ✅ 8 modelos preditivos diferentes
-- ✅ Interface Streamlit profissional
-- ✅ Integração Python + R
-- ✅ Cache inteligente
-- ✅ Visualizações interativas
-- ✅ Fácil de usar e manter
-
-**Comece agora:**
-```bash
-streamlit run Home.py
-```
-
----
-
-**🔮 Sistema de Análise Preditiva de Violência no Rio de Janeiro**
-
-*Desenvolvido com Python + R | Streamlit + Plotly | Machine Learning*
+Antes de uma operação real, ainda é necessário definir a entrega, validar a disponibilidade dos dados e registrar emissões prospectivas. Novas ferramentas ou modelos dependerão de uma necessidade documentada.
