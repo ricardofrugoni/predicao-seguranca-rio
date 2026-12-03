@@ -1,0 +1,859 @@
+{
+ "schema_version": "1.0",
+ "descricao": "Resultados congelados da previsão t+2 de roubo de rua na capital; copiados sem recálculo.",
+ "configuracao": "ultimo_valor_h2_congelado_v1",
+ "indicador": "roubo_rua",
+ "municipio": "3304557",
+ "horizonte": 2,
+ "origens": [
+  {
+   "bloco": "desenvolvimento",
+   "origem": "2017-11",
+   "mes_alvo": "2018-01",
+   "observado": 5773,
+   "ultimo_valor": 5607.0,
+   "sazonal_ingenuo": 3740.0
+  },
+  {
+   "bloco": "desenvolvimento",
+   "origem": "2017-12",
+   "mes_alvo": "2018-02",
+   "observado": 5777,
+   "ultimo_valor": 5159.0,
+   "sazonal_ingenuo": 2122.0
+  },
+  {
+   "bloco": "desenvolvimento",
+   "origem": "2018-01",
+   "mes_alvo": "2018-03",
+   "observado": 6011,
+   "ultimo_valor": 5773.0,
+   "sazonal_ingenuo": 6269.0
+  },
+  {
+   "bloco": "desenvolvimento",
+   "origem": "2018-02",
+   "mes_alvo": "2018-04",
+   "observado": 5749,
+   "ultimo_valor": 5777.0,
+   "sazonal_ingenuo": 6668.0
+  },
+  {
+   "bloco": "desenvolvimento",
+   "origem": "2018-03",
+   "mes_alvo": "2018-05",
+   "observado": 6082,
+   "ultimo_valor": 6011.0,
+   "sazonal_ingenuo": 6981.0
+  },
+  {
+   "bloco": "desenvolvimento",
+   "origem": "2018-04",
+   "mes_alvo": "2018-06",
+   "observado": 5725,
+   "ultimo_valor": 5749.0,
+   "sazonal_ingenuo": 6334.0
+  },
+  {
+   "bloco": "desenvolvimento",
+   "origem": "2018-05",
+   "mes_alvo": "2018-07",
+   "observado": 5801,
+   "ultimo_valor": 6082.0,
+   "sazonal_ingenuo": 6760.0
+  },
+  {
+   "bloco": "desenvolvimento",
+   "origem": "2018-06",
+   "mes_alvo": "2018-08",
+   "observado": 5514,
+   "ultimo_valor": 5725.0,
+   "sazonal_ingenuo": 6584.0
+  },
+  {
+   "bloco": "desenvolvimento",
+   "origem": "2018-07",
+   "mes_alvo": "2018-09",
+   "observado": 5308,
+   "ultimo_valor": 5801.0,
+   "sazonal_ingenuo": 6053.0
+  },
+  {
+   "bloco": "desenvolvimento",
+   "origem": "2018-08",
+   "mes_alvo": "2018-10",
+   "observado": 5860,
+   "ultimo_valor": 5514.0,
+   "sazonal_ingenuo": 5640.0
+  },
+  {
+   "bloco": "desenvolvimento",
+   "origem": "2018-09",
+   "mes_alvo": "2018-11",
+   "observado": 5757,
+   "ultimo_valor": 5308.0,
+   "sazonal_ingenuo": 5607.0
+  },
+  {
+   "bloco": "desenvolvimento",
+   "origem": "2018-10",
+   "mes_alvo": "2018-12",
+   "observado": 5311,
+   "ultimo_valor": 5860.0,
+   "sazonal_ingenuo": 5159.0
+  },
+  {
+   "bloco": "desenvolvimento",
+   "origem": "2018-11",
+   "mes_alvo": "2019-01",
+   "observado": 6066,
+   "ultimo_valor": 5757.0,
+   "sazonal_ingenuo": 5773.0
+  },
+  {
+   "bloco": "desenvolvimento",
+   "origem": "2018-12",
+   "mes_alvo": "2019-02",
+   "observado": 5967,
+   "ultimo_valor": 5311.0,
+   "sazonal_ingenuo": 5777.0
+  },
+  {
+   "bloco": "desenvolvimento",
+   "origem": "2019-01",
+   "mes_alvo": "2019-03",
+   "observado": 6530,
+   "ultimo_valor": 6066.0,
+   "sazonal_ingenuo": 6011.0
+  },
+  {
+   "bloco": "desenvolvimento",
+   "origem": "2019-02",
+   "mes_alvo": "2019-04",
+   "observado": 5979,
+   "ultimo_valor": 5967.0,
+   "sazonal_ingenuo": 5749.0
+  },
+  {
+   "bloco": "desenvolvimento",
+   "origem": "2019-03",
+   "mes_alvo": "2019-05",
+   "observado": 5993,
+   "ultimo_valor": 6530.0,
+   "sazonal_ingenuo": 6082.0
+  },
+  {
+   "bloco": "desenvolvimento",
+   "origem": "2019-04",
+   "mes_alvo": "2019-06",
+   "observado": 4821,
+   "ultimo_valor": 5979.0,
+   "sazonal_ingenuo": 5725.0
+  },
+  {
+   "bloco": "desenvolvimento",
+   "origem": "2019-05",
+   "mes_alvo": "2019-07",
+   "observado": 5121,
+   "ultimo_valor": 5993.0,
+   "sazonal_ingenuo": 5801.0
+  },
+  {
+   "bloco": "desenvolvimento",
+   "origem": "2019-06",
+   "mes_alvo": "2019-08",
+   "observado": 5333,
+   "ultimo_valor": 4821.0,
+   "sazonal_ingenuo": 5514.0
+  },
+  {
+   "bloco": "desenvolvimento",
+   "origem": "2019-07",
+   "mes_alvo": "2019-09",
+   "observado": 4742,
+   "ultimo_valor": 5121.0,
+   "sazonal_ingenuo": 5308.0
+  },
+  {
+   "bloco": "desenvolvimento",
+   "origem": "2019-08",
+   "mes_alvo": "2019-10",
+   "observado": 5066,
+   "ultimo_valor": 5333.0,
+   "sazonal_ingenuo": 5860.0
+  },
+  {
+   "bloco": "desenvolvimento",
+   "origem": "2019-09",
+   "mes_alvo": "2019-11",
+   "observado": 4710,
+   "ultimo_valor": 4742.0,
+   "sazonal_ingenuo": 5757.0
+  },
+  {
+   "bloco": "desenvolvimento",
+   "origem": "2019-10",
+   "mes_alvo": "2019-12",
+   "observado": 4336,
+   "ultimo_valor": 5066.0,
+   "sazonal_ingenuo": 5311.0
+  },
+  {
+   "bloco": "desenvolvimento",
+   "origem": "2019-11",
+   "mes_alvo": "2020-01",
+   "observado": 5126,
+   "ultimo_valor": 4710.0,
+   "sazonal_ingenuo": 6066.0
+  },
+  {
+   "bloco": "desenvolvimento",
+   "origem": "2019-12",
+   "mes_alvo": "2020-02",
+   "observado": 5087,
+   "ultimo_valor": 4336.0,
+   "sazonal_ingenuo": 5967.0
+  },
+  {
+   "bloco": "desenvolvimento",
+   "origem": "2020-01",
+   "mes_alvo": "2020-03",
+   "observado": 3910,
+   "ultimo_valor": 5126.0,
+   "sazonal_ingenuo": 6530.0
+  },
+  {
+   "bloco": "desenvolvimento",
+   "origem": "2020-02",
+   "mes_alvo": "2020-04",
+   "observado": 2129,
+   "ultimo_valor": 5087.0,
+   "sazonal_ingenuo": 5979.0
+  },
+  {
+   "bloco": "desenvolvimento",
+   "origem": "2020-03",
+   "mes_alvo": "2020-05",
+   "observado": 2020,
+   "ultimo_valor": 3910.0,
+   "sazonal_ingenuo": 5993.0
+  },
+  {
+   "bloco": "desenvolvimento",
+   "origem": "2020-04",
+   "mes_alvo": "2020-06",
+   "observado": 2244,
+   "ultimo_valor": 2129.0,
+   "sazonal_ingenuo": 4821.0
+  },
+  {
+   "bloco": "desenvolvimento",
+   "origem": "2020-05",
+   "mes_alvo": "2020-07",
+   "observado": 3195,
+   "ultimo_valor": 2020.0,
+   "sazonal_ingenuo": 5121.0
+  },
+  {
+   "bloco": "desenvolvimento",
+   "origem": "2020-06",
+   "mes_alvo": "2020-08",
+   "observado": 3007,
+   "ultimo_valor": 2244.0,
+   "sazonal_ingenuo": 5333.0
+  },
+  {
+   "bloco": "desenvolvimento",
+   "origem": "2020-07",
+   "mes_alvo": "2020-09",
+   "observado": 3026,
+   "ultimo_valor": 3195.0,
+   "sazonal_ingenuo": 4742.0
+  },
+  {
+   "bloco": "desenvolvimento",
+   "origem": "2020-08",
+   "mes_alvo": "2020-10",
+   "observado": 3217,
+   "ultimo_valor": 3007.0,
+   "sazonal_ingenuo": 5066.0
+  },
+  {
+   "bloco": "desenvolvimento",
+   "origem": "2020-09",
+   "mes_alvo": "2020-11",
+   "observado": 3380,
+   "ultimo_valor": 3026.0,
+   "sazonal_ingenuo": 4710.0
+  },
+  {
+   "bloco": "desenvolvimento",
+   "origem": "2020-10",
+   "mes_alvo": "2020-12",
+   "observado": 3259,
+   "ultimo_valor": 3217.0,
+   "sazonal_ingenuo": 4336.0
+  },
+  {
+   "bloco": "desenvolvimento",
+   "origem": "2020-11",
+   "mes_alvo": "2021-01",
+   "observado": 3887,
+   "ultimo_valor": 3380.0,
+   "sazonal_ingenuo": 5126.0
+  },
+  {
+   "bloco": "desenvolvimento",
+   "origem": "2020-12",
+   "mes_alvo": "2021-02",
+   "observado": 3769,
+   "ultimo_valor": 3259.0,
+   "sazonal_ingenuo": 5087.0
+  },
+  {
+   "bloco": "desenvolvimento",
+   "origem": "2021-01",
+   "mes_alvo": "2021-03",
+   "observado": 3565,
+   "ultimo_valor": 3887.0,
+   "sazonal_ingenuo": 3910.0
+  },
+  {
+   "bloco": "desenvolvimento",
+   "origem": "2021-02",
+   "mes_alvo": "2021-04",
+   "observado": 3105,
+   "ultimo_valor": 3769.0,
+   "sazonal_ingenuo": 2129.0
+  },
+  {
+   "bloco": "desenvolvimento",
+   "origem": "2021-03",
+   "mes_alvo": "2021-05",
+   "observado": 3250,
+   "ultimo_valor": 3565.0,
+   "sazonal_ingenuo": 2020.0
+  },
+  {
+   "bloco": "desenvolvimento",
+   "origem": "2021-04",
+   "mes_alvo": "2021-06",
+   "observado": 3093,
+   "ultimo_valor": 3105.0,
+   "sazonal_ingenuo": 2244.0
+  },
+  {
+   "bloco": "desenvolvimento",
+   "origem": "2021-05",
+   "mes_alvo": "2021-07",
+   "observado": 3350,
+   "ultimo_valor": 3250.0,
+   "sazonal_ingenuo": 3195.0
+  },
+  {
+   "bloco": "desenvolvimento",
+   "origem": "2021-06",
+   "mes_alvo": "2021-08",
+   "observado": 3084,
+   "ultimo_valor": 3093.0,
+   "sazonal_ingenuo": 3007.0
+  },
+  {
+   "bloco": "desenvolvimento",
+   "origem": "2021-07",
+   "mes_alvo": "2021-09",
+   "observado": 3099,
+   "ultimo_valor": 3350.0,
+   "sazonal_ingenuo": 3026.0
+  },
+  {
+   "bloco": "desenvolvimento",
+   "origem": "2021-08",
+   "mes_alvo": "2021-10",
+   "observado": 2890,
+   "ultimo_valor": 3084.0,
+   "sazonal_ingenuo": 3217.0
+  },
+  {
+   "bloco": "desenvolvimento",
+   "origem": "2021-09",
+   "mes_alvo": "2021-11",
+   "observado": 2822,
+   "ultimo_valor": 3099.0,
+   "sazonal_ingenuo": 3380.0
+  },
+  {
+   "bloco": "desenvolvimento",
+   "origem": "2021-10",
+   "mes_alvo": "2021-12",
+   "observado": 2794,
+   "ultimo_valor": 2890.0,
+   "sazonal_ingenuo": 3259.0
+  },
+  {
+   "bloco": "desenvolvimento",
+   "origem": "2021-11",
+   "mes_alvo": "2022-01",
+   "observado": 3073,
+   "ultimo_valor": 2822.0,
+   "sazonal_ingenuo": 3887.0
+  },
+  {
+   "bloco": "desenvolvimento",
+   "origem": "2021-12",
+   "mes_alvo": "2022-02",
+   "observado": 2882,
+   "ultimo_valor": 2794.0,
+   "sazonal_ingenuo": 3769.0
+  },
+  {
+   "bloco": "desenvolvimento",
+   "origem": "2022-01",
+   "mes_alvo": "2022-03",
+   "observado": 3386,
+   "ultimo_valor": 3073.0,
+   "sazonal_ingenuo": 3565.0
+  },
+  {
+   "bloco": "desenvolvimento",
+   "origem": "2022-02",
+   "mes_alvo": "2022-04",
+   "observado": 3345,
+   "ultimo_valor": 2882.0,
+   "sazonal_ingenuo": 3105.0
+  },
+  {
+   "bloco": "desenvolvimento",
+   "origem": "2022-03",
+   "mes_alvo": "2022-05",
+   "observado": 3153,
+   "ultimo_valor": 3386.0,
+   "sazonal_ingenuo": 3250.0
+  },
+  {
+   "bloco": "desenvolvimento",
+   "origem": "2022-04",
+   "mes_alvo": "2022-06",
+   "observado": 3241,
+   "ultimo_valor": 3345.0,
+   "sazonal_ingenuo": 3093.0
+  },
+  {
+   "bloco": "desenvolvimento",
+   "origem": "2022-05",
+   "mes_alvo": "2022-07",
+   "observado": 3376,
+   "ultimo_valor": 3153.0,
+   "sazonal_ingenuo": 3350.0
+  },
+  {
+   "bloco": "desenvolvimento",
+   "origem": "2022-06",
+   "mes_alvo": "2022-08",
+   "observado": 3233,
+   "ultimo_valor": 3241.0,
+   "sazonal_ingenuo": 3084.0
+  },
+  {
+   "bloco": "desenvolvimento",
+   "origem": "2022-07",
+   "mes_alvo": "2022-09",
+   "observado": 3199,
+   "ultimo_valor": 3376.0,
+   "sazonal_ingenuo": 3099.0
+  },
+  {
+   "bloco": "desenvolvimento",
+   "origem": "2022-08",
+   "mes_alvo": "2022-10",
+   "observado": 3085,
+   "ultimo_valor": 3233.0,
+   "sazonal_ingenuo": 2890.0
+  },
+  {
+   "bloco": "desenvolvimento",
+   "origem": "2022-09",
+   "mes_alvo": "2022-11",
+   "observado": 2995,
+   "ultimo_valor": 3199.0,
+   "sazonal_ingenuo": 2822.0
+  },
+  {
+   "bloco": "desenvolvimento",
+   "origem": "2022-10",
+   "mes_alvo": "2022-12",
+   "observado": 3055,
+   "ultimo_valor": 3085.0,
+   "sazonal_ingenuo": 2794.0
+  },
+  {
+   "bloco": "desenvolvimento",
+   "origem": "2022-11",
+   "mes_alvo": "2023-01",
+   "observado": 2645,
+   "ultimo_valor": 2995.0,
+   "sazonal_ingenuo": 3073.0
+  },
+  {
+   "bloco": "desenvolvimento",
+   "origem": "2022-12",
+   "mes_alvo": "2023-02",
+   "observado": 2714,
+   "ultimo_valor": 3055.0,
+   "sazonal_ingenuo": 2882.0
+  },
+  {
+   "bloco": "desenvolvimento",
+   "origem": "2023-01",
+   "mes_alvo": "2023-03",
+   "observado": 2786,
+   "ultimo_valor": 2645.0,
+   "sazonal_ingenuo": 3386.0
+  },
+  {
+   "bloco": "desenvolvimento",
+   "origem": "2023-02",
+   "mes_alvo": "2023-04",
+   "observado": 2402,
+   "ultimo_valor": 2714.0,
+   "sazonal_ingenuo": 3345.0
+  },
+  {
+   "bloco": "desenvolvimento",
+   "origem": "2023-03",
+   "mes_alvo": "2023-05",
+   "observado": 2718,
+   "ultimo_valor": 2786.0,
+   "sazonal_ingenuo": 3153.0
+  },
+  {
+   "bloco": "desenvolvimento",
+   "origem": "2023-04",
+   "mes_alvo": "2023-06",
+   "observado": 2418,
+   "ultimo_valor": 2402.0,
+   "sazonal_ingenuo": 3241.0
+  },
+  {
+   "bloco": "desenvolvimento",
+   "origem": "2023-05",
+   "mes_alvo": "2023-07",
+   "observado": 2419,
+   "ultimo_valor": 2718.0,
+   "sazonal_ingenuo": 3376.0
+  },
+  {
+   "bloco": "desenvolvimento",
+   "origem": "2023-06",
+   "mes_alvo": "2023-08",
+   "observado": 2707,
+   "ultimo_valor": 2418.0,
+   "sazonal_ingenuo": 3233.0
+  },
+  {
+   "bloco": "desenvolvimento",
+   "origem": "2023-07",
+   "mes_alvo": "2023-09",
+   "observado": 2471,
+   "ultimo_valor": 2419.0,
+   "sazonal_ingenuo": 3199.0
+  },
+  {
+   "bloco": "desenvolvimento",
+   "origem": "2023-08",
+   "mes_alvo": "2023-10",
+   "observado": 2637,
+   "ultimo_valor": 2707.0,
+   "sazonal_ingenuo": 3085.0
+  },
+  {
+   "bloco": "avaliacao_final",
+   "origem": "2023-11",
+   "mes_alvo": "2024-01",
+   "observado": 2845,
+   "ultimo_valor": 2813.0,
+   "sazonal_ingenuo": 2645.0
+  },
+  {
+   "bloco": "avaliacao_final",
+   "origem": "2023-12",
+   "mes_alvo": "2024-02",
+   "observado": 3034,
+   "ultimo_valor": 2639.0,
+   "sazonal_ingenuo": 2714.0
+  },
+  {
+   "bloco": "avaliacao_final",
+   "origem": "2024-01",
+   "mes_alvo": "2024-03",
+   "observado": 2863,
+   "ultimo_valor": 2845.0,
+   "sazonal_ingenuo": 2786.0
+  },
+  {
+   "bloco": "avaliacao_final",
+   "origem": "2024-02",
+   "mes_alvo": "2024-04",
+   "observado": 3093,
+   "ultimo_valor": 3034.0,
+   "sazonal_ingenuo": 2402.0
+  },
+  {
+   "bloco": "avaliacao_final",
+   "origem": "2024-03",
+   "mes_alvo": "2024-05",
+   "observado": 3192,
+   "ultimo_valor": 2863.0,
+   "sazonal_ingenuo": 2718.0
+  },
+  {
+   "bloco": "avaliacao_final",
+   "origem": "2024-04",
+   "mes_alvo": "2024-06",
+   "observado": 3015,
+   "ultimo_valor": 3093.0,
+   "sazonal_ingenuo": 2418.0
+  },
+  {
+   "bloco": "avaliacao_final",
+   "origem": "2024-05",
+   "mes_alvo": "2024-07",
+   "observado": 3114,
+   "ultimo_valor": 3192.0,
+   "sazonal_ingenuo": 2419.0
+  },
+  {
+   "bloco": "avaliacao_final",
+   "origem": "2024-06",
+   "mes_alvo": "2024-08",
+   "observado": 3312,
+   "ultimo_valor": 3015.0,
+   "sazonal_ingenuo": 2707.0
+  },
+  {
+   "bloco": "avaliacao_final",
+   "origem": "2024-07",
+   "mes_alvo": "2024-09",
+   "observado": 3388,
+   "ultimo_valor": 3114.0,
+   "sazonal_ingenuo": 2471.0
+  },
+  {
+   "bloco": "avaliacao_final",
+   "origem": "2024-08",
+   "mes_alvo": "2024-10",
+   "observado": 3373,
+   "ultimo_valor": 3312.0,
+   "sazonal_ingenuo": 2637.0
+  },
+  {
+   "bloco": "avaliacao_final",
+   "origem": "2024-09",
+   "mes_alvo": "2024-11",
+   "observado": 2916,
+   "ultimo_valor": 3388.0,
+   "sazonal_ingenuo": 2813.0
+  },
+  {
+   "bloco": "avaliacao_final",
+   "origem": "2024-10",
+   "mes_alvo": "2024-12",
+   "observado": 3270,
+   "ultimo_valor": 3373.0,
+   "sazonal_ingenuo": 2639.0
+  },
+  {
+   "bloco": "avaliacao_final",
+   "origem": "2024-11",
+   "mes_alvo": "2025-01",
+   "observado": 3677,
+   "ultimo_valor": 2916.0,
+   "sazonal_ingenuo": 2845.0
+  },
+  {
+   "bloco": "avaliacao_final",
+   "origem": "2024-12",
+   "mes_alvo": "2025-02",
+   "observado": 3495,
+   "ultimo_valor": 3270.0,
+   "sazonal_ingenuo": 3034.0
+  },
+  {
+   "bloco": "avaliacao_final",
+   "origem": "2025-01",
+   "mes_alvo": "2025-03",
+   "observado": 4153,
+   "ultimo_valor": 3677.0,
+   "sazonal_ingenuo": 2863.0
+  },
+  {
+   "bloco": "avaliacao_final",
+   "origem": "2025-02",
+   "mes_alvo": "2025-04",
+   "observado": 3200,
+   "ultimo_valor": 3495.0,
+   "sazonal_ingenuo": 3093.0
+  },
+  {
+   "bloco": "avaliacao_final",
+   "origem": "2025-03",
+   "mes_alvo": "2025-05",
+   "observado": 3110,
+   "ultimo_valor": 4153.0,
+   "sazonal_ingenuo": 3192.0
+  },
+  {
+   "bloco": "avaliacao_final",
+   "origem": "2025-04",
+   "mes_alvo": "2025-06",
+   "observado": 3033,
+   "ultimo_valor": 3200.0,
+   "sazonal_ingenuo": 3015.0
+  },
+  {
+   "bloco": "avaliacao_final",
+   "origem": "2025-05",
+   "mes_alvo": "2025-07",
+   "observado": 3166,
+   "ultimo_valor": 3110.0,
+   "sazonal_ingenuo": 3114.0
+  },
+  {
+   "bloco": "avaliacao_final",
+   "origem": "2025-06",
+   "mes_alvo": "2025-08",
+   "observado": 2941,
+   "ultimo_valor": 3033.0,
+   "sazonal_ingenuo": 3312.0
+  },
+  {
+   "bloco": "avaliacao_final",
+   "origem": "2025-07",
+   "mes_alvo": "2025-09",
+   "observado": 2998,
+   "ultimo_valor": 3166.0,
+   "sazonal_ingenuo": 3388.0
+  },
+  {
+   "bloco": "avaliacao_final",
+   "origem": "2025-08",
+   "mes_alvo": "2025-10",
+   "observado": 2840,
+   "ultimo_valor": 2941.0,
+   "sazonal_ingenuo": 3373.0
+  },
+  {
+   "bloco": "avaliacao_final",
+   "origem": "2025-09",
+   "mes_alvo": "2025-11",
+   "observado": 2700,
+   "ultimo_valor": 2998.0,
+   "sazonal_ingenuo": 2916.0
+  },
+  {
+   "bloco": "avaliacao_final",
+   "origem": "2025-10",
+   "mes_alvo": "2025-12",
+   "observado": 2879,
+   "ultimo_valor": 2840.0,
+   "sazonal_ingenuo": 3270.0
+  }
+ ],
+ "metricas": [
+  {
+   "periodo": "desenvolvimento",
+   "metodo": "ultimo_valor",
+   "n_origens": 70,
+   "mae": 384.25714285714287,
+   "rmse": 595.3388710881992,
+   "vies": 80.82857142857142,
+   "mase": 0.41966223324580654,
+   "ganho_mae_vs_sazonal": 0.5527287239349497
+  },
+  {
+   "periodo": "desenvolvimento",
+   "metodo": "sazonal_ingenuo",
+   "n_origens": 70,
+   "mae": 859.1142857142858,
+   "rmse": 1221.6949818066,
+   "vies": 513.5714285714286,
+   "mase": 0.9234023509441024,
+   "ganho_mae_vs_sazonal": 0.0
+  },
+  {
+   "periodo": "reserva_2024_2025",
+   "metodo": "ultimo_valor",
+   "n_origens": 24,
+   "mae": 246.54166666666666,
+   "rmse": 346.476129528909,
+   "vies": -5.291666666666667,
+   "mase": 0.29699430307966196,
+   "ganho_mae_vs_sazonal": 0.4515710445824451
+  },
+  {
+   "periodo": "reserva_2024_2025",
+   "metodo": "sazonal_ingenuo",
+   "n_origens": 24,
+   "mae": 449.5416666666667,
+   "rmse": 548.1298888037396,
+   "vies": -284.2916666666667,
+   "mase": 0.5408427278829266,
+   "ganho_mae_vs_sazonal": 0.0
+  },
+  {
+   "periodo": "2024",
+   "metodo": "ultimo_valor",
+   "n_origens": 12,
+   "mae": 183.0,
+   "rmse": 238.33834493565374,
+   "vies": -61.166666666666664,
+   "mase": 0.21681721100466048,
+   "ganho_mae_vs_sazonal": 0.6367846510089314
+  },
+  {
+   "periodo": "2024",
+   "metodo": "sazonal_ingenuo",
+   "n_origens": 12,
+   "mae": 503.8333333333333,
+   "rmse": 566.2228654278572,
+   "vies": -503.8333333333333,
+   "mase": 0.5978467379421802,
+   "ganho_mae_vs_sazonal": 0.0
+  },
+  {
+   "periodo": "2025",
+   "metodo": "ultimo_valor",
+   "n_origens": 12,
+   "mae": 310.0833333333333,
+   "rmse": 428.1194342703914,
+   "vies": 50.583333333333336,
+   "mase": 0.3771713951546635,
+   "ganho_mae_vs_sazonal": 0.21547543748682274
+  },
+  {
+   "periodo": "2025",
+   "metodo": "sazonal_ingenuo",
+   "n_origens": 12,
+   "mae": 395.25,
+   "rmse": 529.418942489468,
+   "vies": -64.75,
+   "mase": 0.483838717823673,
+   "ganho_mae_vs_sazonal": 0.0
+  }
+ ],
+ "emissoes_reais": [
+  {
+   "emissao_id": "emissao_8a63905577d65a7a8037e97f4b5e3c9d1a4757f6b0666fbd552b0068d01a28d2",
+   "metodo": "ultimo_valor",
+   "configuracao": "ultimo_valor_h2_congelado_v1",
+   "indicador": "roubo_rua",
+   "municipio": "3304557",
+   "origem": "2026-09",
+   "mes_alvo": "2026-11",
+   "horizonte": 2,
+   "previsao": 2451.0,
+   "emitida_em": "2026-10-18T13:55:35.880244+00:00",
+   "snapshot_sha256": "168185ab701253875f6be183143aac77f6d3d8227379340d647b210fcac37b06"
+  }
+ ]
+}

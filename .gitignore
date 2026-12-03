@@ -114,3 +114,7 @@ Thumbs.db
 
 # Local reception records and temporary candidates
 /data/local/
+
+# Dados públicos derivados, versionados para o painel e para o portfólio
+!/painel/dados/painel.json
+!/resultados/avaliacao_t2_v1.json

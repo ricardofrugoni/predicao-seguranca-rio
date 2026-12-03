@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Violência registrada no Rio de Janeiro — painel de alerta</title>
+  <meta name="description" content="Painel independente com os registros mensais de segurança pública da cidade do Rio de Janeiro, a partir dos dados oficiais do ISP-RJ, com tendências, alertas e previsão de roubo de rua.">
+  <link rel="stylesheet" href="estilo.css">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('painel-tema');
+        if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <div class="viz-root">
+    <header class="topo">
+      <div class="topo__barra">
+        <span class="sobretitulo">Painel de alerta · Segurança pública</span>
+        <button type="button" class="botao-tema" id="botao-tema" aria-label="Alternar tema claro e escuro">Tema</button>
+      </div>
+      <h1>Violência registrada na cidade do Rio de Janeiro</h1>
+      <p class="subtitulo" id="subtitulo">Carregando dados…</p>
+      <p class="meta" id="meta"></p>
+    </header>
+
+    <main>
+      <section aria-labelledby="t-resumo" class="secao">
+        <h2 id="t-resumo">Últimos 12 meses</h2>
+        <p class="lead" id="resumo-frase"></p>
+        <div class="tiles" id="tiles"></div>
+      </section>
+
+      <section aria-labelledby="t-variacao" class="secao">
+        <div class="secao__cabeca">
+          <div>
+            <h2 id="t-variacao">O que subiu e o que caiu</h2>
+            <p class="descricao" id="variacao-descricao"></p>
+          </div>
+        </div>
+        <div class="filtros" role="group" aria-label="Filtrar por grupo" id="filtro-grupos"></div>
+        <div class="cartao">
+          <div class="divergente" id="divergente" role="list"></div>
+          <p class="nota" id="bloqueados"></p>
+        </div>
+      </section>
+
+      <section aria-labelledby="t-explorar" class="secao" id="explorar">
+        <h2 id="t-explorar">Explore um indicador</h2>
+        <div class="filtros">
+          <label class="campo">
+            <span>Indicador</span>
+            <select id="sel-indicador"></select>
+          </label>
+          <div class="segmentado" role="group" aria-label="Forma de leitura" id="sel-visao">
+            <button type="button" data-valor="mensal" aria-pressed="true">Mensal</button>
+            <button type="button" data-valor="acumulado" aria-pressed="false">Soma de 12 meses</button>
+          </div>
+          <div class="segmentado" role="group" aria-label="Período" id="sel-periodo">
+            <button type="button" data-valor="tudo" aria-pressed="true">Desde 2014</button>
+            <button type="button" data-valor="60" aria-pressed="false">5 anos</button>
+            <button type="button" data-valor="24" aria-pressed="false">24 meses</button>
+          </div>
+        </div>
+        <div class="cartao">
+          <div class="cartao__titulo">
+            <h3 id="exp-titulo"></h3>
+            <p class="descricao" id="exp-subtitulo"></p>
+          </div>
+          <div class="fatos" id="exp-fatos"></div>
+          <div class="grafico" id="grafico-serie"></div>
+          <ul class="marcos" id="exp-marcos"></ul>
+          <p class="nota" id="exp-nota"></p>
+        </div>
+        <div class="cartao">
+          <div class="cartao__titulo">
+            <h3>Total por ano</h3>
+            <p class="descricao" id="anual-descricao"></p>
+          </div>
+          <div class="grafico grafico--baixo" id="grafico-anual"></div>
+        </div>
+        <details class="tabela-detalhe">
+          <summary>Ver os dados mensais em tabela</summary>
+          <div class="tabela-rolagem"><table id="tabela-mensal"></table></div>
+        </details>
+      </section>
+
+      <section aria-labelledby="t-previsao" class="secao">
+        <h2 id="t-previsao">Previsão de roubo de rua</h2>
+        <p class="lead" id="previsao-lead"></p>
+        <div class="tiles tiles--3" id="previsao-tiles"></div>
+        <div class="cartao">
+          <div class="cartao__titulo">
+            <h3>Situação atual e previsão oficial</h3>
+            <p class="descricao">Registros mensais de roubo de rua no arquivo mais recente e a previsão emitida antes do mês-alvo começar.</p>
+          </div>
+          <div class="legenda" id="legenda-atual"></div>
+          <div class="grafico" id="grafico-atual"></div>
+        </div>
+        <div class="cartao">
+          <div class="cartao__titulo">
+            <h3>Como o método se saiu no passado</h3>
+            <p class="descricao">Cada ponto laranja é a previsão feita dois meses antes, usando apenas o que se sabia naquele momento. A faixa destacada (2024–2025) foi reservada e usada uma única vez, só para a avaliação final.</p>
+          </div>
+          <div class="legenda" id="legenda-historico"></div>
+          <div class="grafico" id="grafico-historico"></div>
+          <div class="tabela-rolagem"><table id="tabela-metricas" class="tabela-metricas"></table></div>
+          <p class="nota">Erro médio absoluto: diferença média, em registros por mês, entre previsão e valor publicado. Viés: previsão menos observado (negativo = previu abaixo). MASE abaixo de 1 indica erro menor que o de uma referência ingênua calculada só com o histórico disponível.</p>
+        </div>
+      </section>
+
+      <section aria-labelledby="t-leitura" class="secao secao--texto">
+        <h2 id="t-leitura">Como ler este painel</h2>
+        <div class="colunas">
+          <div>
+            <h3>Para que serve</h3>
+            <p>Os dados de segurança pública do Rio são públicos, mas chegam em planilhas com dezenas de colunas e regras que mudam com o tempo. Este painel organiza esses registros para que moradores, jornalistas, conselhos comunitários e gestores vejam rapidamente <strong>o que está aumentando, o que está diminuindo e o que ainda não pode ser comparado</strong>.</p>
+            <p>Um aumento sustentado em uma categoria é um <strong>sinal de atenção</strong>: um ponto de partida para cobrar explicações, planejar prevenção e acompanhar políticas públicas, não uma conclusão sobre a causa.</p>
+          </div>
+          <div>
+            <h3>O que os números não dizem</h3>
+            <ul>
+              <li><strong>Registro não é ocorrência.</strong> Os dados contam o que foi registrado na polícia. Crimes pouco denunciados, como estupro e furtos, ficam subestimados, e mudanças na disposição de registrar também alteram as séries.</li>
+              <li><strong>Os meses mais recentes são provisórios</strong> (fase 2) e ainda podem ser revisados pelo ISP. No gráfico, aparecem em linha tracejada.</li>
+              <li><strong>O mês é o do registro</strong>, não necessariamente o do fato.</li>
+              <li><strong>Não há taxas por habitante</strong>, por isso o painel não compara municípios nem calcula risco individual.</li>
+              <li><strong>Indicadores não são somados</strong> em um “índice de violência”: eles têm unidades e definições diferentes.</li>
+              <li><strong>Mudanças de definição</strong> bloqueiam comparações que as atravessam. Nesses casos o painel mostra a série, mas não calcula a variação.</li>
+            </ul>
+          </div>
+        </div>
+        <p class="nota">Projeto independente e sem vínculo com o ISP. Os valores publicados pela fonte são preservados sem correção. Metodologia completa e código: <a href="https://github.com/ricardofrugoni/predicao-seguranca-rio">repositório do projeto</a>. Dados usados neste painel: <a href="dados/painel.json" download>painel.json</a>.</p>
+      </section>
+    </main>
+
+    <footer class="rodape" id="rodape"></footer>
+  </div>
+  <div class="tooltip" id="tooltip" role="status" aria-live="polite" hidden></div>
+  <script src="app.js"></script>
+</body>
+</html>
