@@ -307,5 +307,40 @@ class EmissaoTests(unittest.TestCase):
                      ['--emitir-coleta','X','--evidencia','x.json']]:
             with patch('sys.argv',['cmd']+args),patch('sys.stderr',new_callable=io.StringIO),self.assertRaises(SystemExit):cli.main()
 
+    def como_windows(self,folder,transformar=lambda nome:nome.replace('/','\\')):
+        """Reescreve os caminhos do manifesto como um registro gravado no Windows."""
+        def modify(data):
+            if data.get('snapshot_caminho'):data['snapshot_caminho']=transformar(data['snapshot_caminho'])
+            # Hashes coerentes com os bytes atuais, como num registro gravado de fato no Windows.
+            data['referencias_sha256']={transformar(k):p.sha256(self.dados/k)
+                                        for k in data.get('referencias_sha256',{})}
+        self.alterar_json(folder/'manifesto.json',modify)
+        self.rehash(folder)
+
+    def test_registros_gravados_no_windows_continuam_legiveis(self):
+        result=self.emitir()
+        emissao=Path(result['execucao_caminho']);coleta=self.dados/'local/execucoes'/self.coleta['run_id']
+        for folder in (coleta,emissao):self.como_windows(folder)
+        manifest=json.loads((emissao/'manifesto.json').read_text(encoding='utf-8'))
+        self.assertIn('\\',manifest['snapshot_caminho'])
+        self.assertTrue(all('\\' in k for k in manifest['referencias_sha256']))
+        frozen={f.name:f.read_bytes() for f in emissao.iterdir()}
+        self.assertEqual(p.consultar_emissao(self.dados,result['emissao_id'])['previsao_bruta'],254.0)
+        with patch.object(p,'calcular_emissao',side_effect=AssertionError('NAO RECALCULAR')):
+            repeated=self.emitir()
+        self.assertEqual(repeated['emissao_id'],result['emissao_id'])
+        self.assertEqual({f.name:f.read_bytes() for f in emissao.iterdir()},frozen)
+
+    def test_caminho_registrado_absoluto_ou_duplicado_e_recusado(self):
+        result=self.emitir();emissao=Path(result['execucao_caminho'])
+        self.como_windows(emissao,lambda nome:'C:\\dados\\'+nome.replace('/','\\'))
+        with self.assertRaises(p.ErroIntegridade):p.consultar_emissao(self.dados,result['emissao_id'])
+        for nome in ('C:\\x','\\x','D:x\\y'):
+            with self.subTest(nome=nome),self.assertRaises(p.ErroIntegridade):p._caminho_portavel(nome)
+        self.assertEqual(p._caminho_portavel('local\\execucoes\\a.json'),'local/execucoes/a.json')
+        self.assertEqual(p._caminho_portavel('local/execucoes/a.json'),'local/execucoes/a.json')
+        with self.assertRaises(p.ErroIntegridade):
+            p._referencias_portaveis({'raw\\a.csv':'1','raw/a.csv':'1'})
+
 
 if __name__=='__main__':unittest.main()

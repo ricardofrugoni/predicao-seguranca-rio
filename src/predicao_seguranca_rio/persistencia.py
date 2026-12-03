@@ -13,7 +13,7 @@ from datetime import datetime, timezone
 import hashlib
 import json
 import os
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 import uuid
 
 from .previsao import ErroValidacao, contexto_temporal, validar_csv, validar_evidencia, URL_FONTE_CSV, validar_resposta_coleta, avaliar_coleta_direta, LIMITE_COLETA_BYTES, LIMITE_COLETA_NS, BLOCO_COLETA, TIMEOUT_COLETA
@@ -35,6 +35,32 @@ def sha256(path: Path) -> str:
         for chunk in iter(lambda: stream.read(1024*1024), b''):
             digest.update(chunk)
     return digest.hexdigest()
+
+
+def _caminho_portavel(nome: str) -> str:
+    """Forma canônica ('/') de um caminho relativo registrado em qualquer sistema.
+
+    Registros gravados no Windows usam '\\'. Os bytes dos registros não mudam:
+    só a leitura passa a entender as duas formas. Unidade ou raiz são recusadas.
+    """
+    if not isinstance(nome, str):
+        raise ErroIntegridade('Referência inválida.')
+    if '\\' not in nome:
+        return nome
+    janela = PureWindowsPath(nome)
+    if janela.drive or janela.root:
+        raise ErroIntegridade('Referência absoluta não permitida.')
+    return janela.as_posix()
+
+
+def _referencias_portaveis(referencias: dict) -> dict:
+    saida = {}
+    for nome, valor in referencias.items():
+        chave = _caminho_portavel(nome)
+        if chave in saida:
+            raise ErroIntegridade('Referências duplicadas após normalizar o caminho.')
+        saida[chave] = valor
+    return saida
 
 
 def _interno(path: Path, raiz: Path) -> Path:
@@ -171,7 +197,7 @@ def _validar_snapshot(snapshot,digest,contexto):
 def _manifesto(stage,run_id,instant,snapshot,raiz,arquivos,schema='1.1',**extra):
     return dict(schema_version=schema,run_id=run_id,estado='recepcao_confirmada',
         recebido_em=instant,snapshot_sha256=sha256(snapshot) if snapshot else None,
-        snapshot_caminho=str(snapshot.relative_to(raiz)) if snapshot else None,
+        snapshot_caminho=snapshot.relative_to(raiz).as_posix() if snapshot else None,
         snapshot_bytes=snapshot.stat().st_size if snapshot else None,
         codigo_sha256={name:sha256(Path(__file__).with_name(name)) for name in ('previsao.py','persistencia.py','__main__.py')},
         arquivos_sha256=arquivos,**extra)
@@ -215,7 +241,7 @@ def receber_csv(arquivo: Path, dados: Path, *, recebido_em: datetime, origem_dec
             disponibilidade_registrada_no_prazo=evidencia_validacao['disponibilidade_registrada_no_prazo'],
             origem_verificada_externamente=False,
             disponibilidade_prospectiva_comprovada=False, **contexto,
-            snapshot_sha256=digest, snapshot_caminho=str(snapshot.relative_to(raiz)),
+            snapshot_sha256=digest, snapshot_caminho=snapshot.relative_to(raiz).as_posix(),
             tamanho_bytes=snapshot.stat().st_size, codificacao='latin-1', separador=';',
             snapshot_reutilizado=reutilizado, validacao=validacao,
             emissao_realizada=False, emissao_autorizada=False)
@@ -342,7 +368,7 @@ def _isolar_parcial(stage,raiz,run_id,prova):
         diagnostic.mkdir()
         target=diagnostic/'resposta.parcial'
         candidate.rename(target)
-        prova['diagnostico_parcial']=dict(caminho=str(target.relative_to(raiz)),
+        prova['diagnostico_parcial']=dict(caminho=target.relative_to(raiz).as_posix(),
             bytes=target.stat().st_size,sha256=sha256(target))
 
 
@@ -429,8 +455,9 @@ def _json_registro(path):
 def _referencias_conferidas(raiz,referencias):
     if not isinstance(referencias,dict):raise ErroIntegridade('Referências inválidas.')
     for name,digest in referencias.items():
-        if Path(name).is_absolute():raise ErroIntegridade('Referência absoluta não permitida.')
-        path=_interno(raiz/name,raiz)
+        relativo=_caminho_portavel(name)
+        if Path(relativo).is_absolute():raise ErroIntegridade('Referência absoluta não permitida.')
+        path=_interno(raiz/relativo,raiz)
         if not path.is_file() or sha256(path)!=digest:
             raise ErroIntegridade(f'Referência ausente ou corrompida: {name}')
 
@@ -446,7 +473,7 @@ def _ler_execucao(folder,raiz):
         raise ErroIntegridade('Manifesto sem eventos verificáveis.')
     for name in files:
         if Path(name).name!=name:raise ErroIntegridade('Nome de artefato inválido.')
-    _referencias_conferidas(raiz,{str((folder/name).relative_to(raiz)):value for name,value in files.items()})
+    _referencias_conferidas(raiz,{(folder/name).relative_to(raiz).as_posix():value for name,value in files.items()})
     events=_json_registro(folder/'eventos.json')
     if (events.get('schema_version')!=schema or events.get('run_id')!=folder.name
             or not isinstance(events.get('eventos'),list) or not events['eventos']):
@@ -500,6 +527,11 @@ def _ler_execucao(folder,raiz):
                     'reutilizacao_contribuicao','relatorio_pontuacao','reutilizacao_relatorio')
                     or event.get('ambiente')!=manifest['ambiente'] or event.get('run_id')!=folder.name):
                 raise ErroIntegridade('Evento de pontuação desconhecido ou incompatível.')
+    # Bytes já conferidos acima; a partir daqui os vínculos usam a forma canônica.
+    if manifest.get('snapshot_caminho'):
+        manifest['snapshot_caminho']=_caminho_portavel(manifest['snapshot_caminho'])
+    if isinstance(manifest.get('referencias_sha256'),dict):
+        manifest['referencias_sha256']=_referencias_portaveis(manifest['referencias_sha256'])
     return manifest,events['eventos']
 
 
@@ -541,9 +573,9 @@ def _coleta_integra(raiz,coleta_id,agora,ambiente):
             raise ValueError('Tempos incoerentes.')
     except (KeyError,ValueError,TypeError) as exc:
         raise ErroValidacao('relogio_coleta_invalido','Tempos de coleta inválidos.') from exc
-    refs={str((folder/name).relative_to(raiz)):sha256(folder/name)
+    refs={(folder/name).relative_to(raiz).as_posix():sha256(folder/name)
           for name in ('manifesto.json','eventos.json','coleta.json')}
-    refs[str(snapshot.relative_to(raiz))]=proof['corpo_sha256']
+    refs[snapshot.relative_to(raiz).as_posix()]=proof['corpo_sha256']
     return snapshot,proof,refs
 
 
@@ -703,7 +735,7 @@ def emitir_previsao(dados,coleta_id,*,relogio=None,raiz_sintetica=None):
             if identity in found:
                 original,folder=found[identity]
                 events=[dict(base,tipo='tentativa_emissao',estado='duplicada_sem_nova_emissao',emissao_caminho=str(folder))]
-                refs={str((folder/name).relative_to(raiz)):sha256(folder/name)
+                refs={(folder/name).relative_to(raiz).as_posix():sha256(folder/name)
                     for name in ('eventos.json','manifesto.json','confirmacao.json')}
                 # Uma entrada nova inválida não destrói a emissão íntegra já encontrada.
                 try:
@@ -738,7 +770,7 @@ def emitir_previsao(dados,coleta_id,*,relogio=None,raiz_sintetica=None):
                 fuso_negocio=contexto['fuso_negocio'],emissao_confirmada_em=now.isoformat(),
                 fonte_observada_em=proof['corpo_concluido_utc'],
                 evidencia_coleta_id=sha256(raiz/'local/execucoes'/coleta_id/'coleta.json'),
-                snapshot_entrada_sha256=proof['corpo_sha256'],snapshot_caminho=str(snapshot.relative_to(raiz)),
+                snapshot_entrada_sha256=proof['corpo_sha256'],snapshot_caminho=snapshot.relative_to(raiz).as_posix(),
                 snapshot_bytes=snapshot.stat().st_size,**chave,**output)
             event.update(emissao_autorizada=ambiente=='real',emissao_realizada=ambiente=='real',
                          emissao_realizada_nesta_tentativa=ambiente=='real')
@@ -796,7 +828,7 @@ def _catalogo_rotulos(raiz,emissao_id,ambiente):
                 raise ErroIntegridade('Observação incompleta.') from exc
             state=new_state;processed[candidate['coleta_id']]=saved
         if header.get('estado_final')!=state:raise ErroIntegridade('Estado final difere do histórico de observações.')
-        last_refs={str((folder/name).relative_to(raiz)):sha256(folder/name)
+        last_refs={(folder/name).relative_to(raiz).as_posix():sha256(folder/name)
                    for name in ('eventos.json','manifesto.json','confirmacao.json')}
     return state,processed,len(batches),last_refs
 
@@ -809,7 +841,7 @@ def _candidato_rotulo(raiz,coleta_id,emissao,agora,ambiente):
     observado=_utc_registro(proof['corpo_concluido_utc']) if proof.get('corpo_concluido_utc') else None
     candidate=dict(coleta_id=coleta_id,inicio_coleta_utc=start.isoformat(),
         observado_em_fonte=observado.isoformat() if observado else None,codigo='transporte_nao_elegivel',fase=None,valor=None)
-    refs={str((folder/name).relative_to(raiz)):sha256(folder/name)
+    refs={(folder/name).relative_to(raiz).as_posix():sha256(folder/name)
           for name in ('coleta.json','eventos.json','manifesto.json')}
     if proof.get('ambiente')!=ambiente:
         candidate['codigo']='ambiente_incompativel';return candidate,refs
@@ -851,7 +883,7 @@ def observar_rotulos(dados,emissao_id,*,corte,relogio=None,raiz_sintetica=None):
             key={name:emission[name] for name in ('municipio','indicador','mes_alvo')}
             if key!=CHAVE_ROTULO:raise ErroValidacao('rotulo_fora_escopo','Somente novembro/2026 da capital.')
             state,processed,order,refs=_catalogo_rotulos(raiz,emissao_id,ambiente)
-            refs.update({str((emission_folder/name).relative_to(raiz)):sha256(emission_folder/name)
+            refs.update({(emission_folder/name).relative_to(raiz).as_posix():sha256(emission_folder/name)
                          for name in ('eventos.json','manifesto.json','confirmacao.json')})
             selected=[];deferred=[];included={}
             # Nenhum argumento permite selecionar somente a coleta com melhor resultado.
@@ -897,7 +929,7 @@ def observar_rotulos(dados,emissao_id,*,corte,relogio=None,raiz_sintetica=None):
 
 
 def _vinculos_execucao(raiz,folder):
-    return {str((folder/name).relative_to(raiz)):sha256(folder/name)
+    return {(folder/name).relative_to(raiz).as_posix():sha256(folder/name)
             for name in ('eventos.json','manifesto.json','confirmacao.json')}
 
 
