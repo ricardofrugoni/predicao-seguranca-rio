@@ -1,0 +1,7 @@
+# Normaliza finais de linha para LF no repositório
+* text=auto eol=lf
+
+# Dados e arquivos binários não são convertidos
+*.csv -text
+*.png binary
+*.jpg binary
