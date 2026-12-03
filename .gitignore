@@ -111,3 +111,6 @@ Thumbs.db
 /[Ss][Dd][Dd]/
 /.[Ss][Dd][Dd]/
 /[Ss][Pp][Ee][Cc][Ss]/
+
+# Local reception records and temporary candidates
+/data/local/

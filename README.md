@@ -50,6 +50,7 @@ Os resultados não demonstram causalidade ou utilidade operacional. A validaçã
 ## Organização
 
 ```text
+src/predicao_seguranca_rio/  Regras e persistência da recepção local
 scripts/          Coleta exploratória, avaliações e benchmark
 tests/           Testes de cortes temporais, métricas e falhas
 data/raw/        Dados brutos locais, ignorados pelo Git
@@ -72,9 +73,75 @@ uv sync --frozen
 uv run --no-sync python -B -m unittest discover -s tests -v
 ```
 
-A suíte passou nos 31 testes do ambiente local. A reprodução a partir de um clone limpo ainda depende de disponibilizar o snapshot e os contratos locais de execução, que não são versionados. Não substituir a fonte por um download atualizado para tentar reproduzir os números apresentados.
+Na etapa de pontuação sintética de 18/10/2026, passaram 186 testes completos. Os 155 testes de recepção, evidência, coleta, emissão, rótulos e pontuação também passaram em cópia isolada, sem dados reais ou SDD, incluindo 39 novos testes de pontuação. Os testes históricos permanecem separados dessa comprovação isolada. A reprodução a partir de um clone limpo ainda depende de disponibilizar o snapshot e os contratos locais de execução, que não são versionados. Não substituir a fonte por um download atualizado para tentar reproduzir os números apresentados.
 
 Os resultados detalhados ficam localmente em `sdd/avaliacao_final_reserva_v1/`, incluindo previsões antes da pontuação, métricas anuais, cobertura, hashes e verificação independente. Os avaliadores recusam sobrescrever resultados existentes.
+
+## Recepção local de CSV
+
+A recepção preserva os bytes em um snapshot identificado por SHA-256 e registra a validação em JSON. Conteúdo repetido reutiliza o snapshot e recebe um novo registro de tentativa. Arquivos inválidos também são preservados, com o motivo da rejeição.
+
+Na raiz do projeto, com arquivo e diretório de destino escolhidos:
+
+```sh
+uv run --no-sync python -B -m src.predicao_seguranca_rio caminho/arquivo.csv --dados caminho/dados_locais
+```
+
+A validação confere estrutura, chaves e o histórico de roubo de rua da capital. A competência usa o relógio real em America/Sao_Paulo. Validar um CSV não comprova sua publicação na fonte: esta etapa não coleta dados nem emite previsões.
+
+Opcionalmente, acrescentar `--evidencia caminho/evidencia.json` para preservar e validar um registro manual de observação da fonte. O JSON exige `schema_version` igual a `1.0`, `tipo` igual a `observacao_manual`, `fonte_url`, `observado_em` com fuso, `csv_sha256`, `registrado_por` e `descricao`.
+
+A validação confere a URL municipal do ISP, o hash dos bytes recebidos, o horário e a janela mensal. JSON inválido, hash divergente ou evidência rejeitada retornam erro sem apagar os arquivos recebidos. Um registro manual consistente continua identificado como manual: não há consulta à fonte, verificação independente ou autorização de emissão.
+
+A recepção foi exercitada somente com arquivos sintéticos temporários. Os dados brutos e resultados reais existentes não foram modificados.
+
+## Coleta HTTPS
+
+A entrada `--coletar-fonte`, no lugar do caminho do CSV, executa uma única coleta do endereço municipal fixado. Usa TLS verificado, bloqueia proxies e redirecionamentos e não aceita URL ou data retroativa informada pelo operador. Limites: 15 segundos por operação, orçamento lógico de 60 segundos, corpo de 50 MiB e blocos de 64 KiB. Não há retentativa automática.
+
+O fluxo reutiliza snapshots e validação do CSV. Registra `coleta.json`, eventos e manifesto ligados por SHA-256. Corpo incompleto fica em pendências; falhas não qualificam disponibilidade. A recepção manual continua aceitando somente `observacao_manual`.
+
+A implementação foi testada com transporte e relógios simulados. Registros simulados identificam `ambiente=sintetico` e mantêm a disponibilidade real como não comprovada. Em 18/10/2026, uma coleta real separada confirmou HTTPS, corpo íntegro e dados até setembro/2026. O arquivo original foi preservado e a coleta recebeu snapshot próprio. Essa observação não garante a disponibilidade ou a revisão mais recente em outro instante.
+
+Mesmo uma coleta real íntegra não emite previsões nem demonstra a primeira publicação absoluta dos dados. O orçamento é cooperativo; não garante interrupção imediata de DNS ou chamadas bloqueantes do sistema.
+
+## Emissão local idempotente
+
+A entrada `--emitir-coleta ID`, no lugar do caminho do CSV, usa uma coleta concluída para emitir o último valor t+2. Não acessa a rede. Confere evidência, snapshot, histórico e janela mensal antes de calcular. A chave inclui município, indicador, origem, alvo, horizonte e configuração; uma revisão do CSV não cria outra previsão oficial.
+
+Repetir uma emissão confirmada retorna sua identificação e valor originais, sem recalcular. `--consultar-emissao ID` consulta um registro existente sem gravar tentativa. Revisões de entrada ficam identificadas pelos hashes, preservando a previsão e a escala MASE. A observação local de rótulos foi implementada com testes sintéticos; pontuação prospectiva permanece pendente.
+
+Eventos e manifestos de emissão usam esquema 1.3. Uma confirmação separada após a publicação diferencia uma gravação concluída de uma interrupção. Registro corrompido, confirmação ausente ou emissão invalidada bloqueiam reposição automática e exigem inspeção.
+
+A emissão foi exercitada somente com dados sintéticos em diretórios temporários, sem acessar o ISP ou emitir previsões reais. Testes com relógio injetado exigem raiz temporária explícita e mantêm `ambiente=sintetico`. Em 18/10/2026, a primeira emissão real confirmou 2.451 registros de roubo de rua na capital para novembro/2026, usando setembro/2026 em fase 2 como origem. A previsão foi congelada; o rótulo e a avaliação prospectiva permanecem pendentes.
+
+## Rótulos e revisões de novembro/2026
+
+`--observar-rotulos ID --corte INSTANTE` classifica as coletas locais confirmadas até o corte ISO 8601 com fuso. ID identifica a emissão existente. A operação não acessa a rede, emite previsões ou calcula métricas. O escopo atual é roubo de rua da capital em novembro/2026.
+
+A primeira observação elegível em fase 2 fica como referência provisória. A primeira fase 3 fica como principal congelada; revisões posteriores não a substituem. Repetir a mesma coleta não duplica observações. Outra coleta com a mesma fase e valor é reobservação, mesmo quando outros dados do CSV mudaram. Regressões de fase, ausências e histórico descoberto depois ficam registrados separadamente.
+
+A validação do rótulo aceita CSV com meses posteriores ao alvo. Exige mês encerrado, evidência direta íntegra e contagem/fase válidas. Eventos e manifestos usam esquema 1.4, com confirmação terminal e vínculos à emissão e às coletas. O processamento considera todas as coletas locais dentro do corte, em ordem documentada.
+
+O fluxo foi executado somente com rótulos fictícios em diretórios temporários, sem novas consultas ao ISP ou métricas. O rótulo real de novembro e seu desempenho prospectivo continuam pendentes. Não há agendamento ou previsão de quando a fase 3 será publicada.
+
+## Pontuação local de novembro/2026
+
+`--pontuar-novembro ID --corte INSTANTE` pontua somente registros locais confirmados. ID identifica a emissão; o corte exige ISO 8601 com fuso e não pode ser futuro. O comando não coleta dados, observa rótulos, emite previsões ou treina modelos. Foi exercitado somente com dados sintéticos.
+
+Os três relatórios são separados: provisória usa a primeira fase 2; principal preserva a primeira fase 3; revisada usa a última revisão fase 3 posterior à principal, aceita até o corte. Sem revisão posterior, a revisada fica ausente. Tanto a observação da fonte quanto a confirmação local precisam estar disponíveis no corte. Previsão, referência sazonal e escala MASE continuam congeladas na emissão.
+
+Erro é previsão menos observado. MAE, RMSE, viés, MASE e ganho frente ao sazonal usam a mesma referência de cada conjunto. Sem rótulo, as métricas ficam nulas; escala zero deixa MASE ausente; MAE sazonal zero deixa o ganho ausente, com motivo. Cada conjunto contém no máximo um alvo, com cobertura e denominadores explícitos. Um mês não comprova estabilidade ou utilidade operacional.
+
+Contribuições são identificadas por emissão/conjunto/observação/protocolo. Relatórios são identificados pelo escopo, conjunto, corte UTC e seleções/ocorrências. Repetições reutilizam as identidades; revisões não aumentam a amostra do relatório. Esquema 1.5 reutiliza a trava e a confirmação terminal. Corrupção ou publicação inconclusiva bloqueiam a operação, sem reparo automático ou placar parcial.
+
+Para verificar apenas essa entrega com fixtures temporárias, sem dados reais ou SDD:
+
+```sh
+uv run --no-sync python -B -m unittest discover -s tests -p test_pontuacao.py -v
+```
+
+Nenhum rótulo real de novembro foi pontuado nesta implementação. O desempenho prospectivo continua pendente. O comando operacional não foi executado sobre os registros reais.
 
 ## Dashboard e próximos passos
 
