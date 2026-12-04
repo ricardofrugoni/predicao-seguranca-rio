@@ -118,3 +118,4 @@ Thumbs.db
 # Dados públicos derivados, versionados para o painel e para o portfólio
 !/painel/dados/painel.json
 !/resultados/avaliacao_t2_v1.json
+!/painel/dados/mapa.json

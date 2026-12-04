@@ -21,6 +21,7 @@ from datetime import datetime, timezone
 import hashlib
 import json
 from pathlib import Path
+import re
 
 MUNICIPIO = '3304557'
 URL_FONTE = 'https://www.ispdados.rj.gov.br/Arquivos/BaseMunicipioMensal.csv'
@@ -340,6 +341,21 @@ def gerar_painel(csv_path: Path, resultados: dict, *, sha256_esperado: str | Non
         previsao=secao_previsao(resultados, meses, fases, series['roubo_rua']))
 
 
+def versionar_arquivos(pasta: Path, nomes: tuple[str, ...] = ('estilo.css', 'app.js')) -> str:
+    """Grava no index.html um ?v=<hash> do CSS e do JS, para o navegador não usar cópias antigas do cache."""
+    resumo = hashlib.sha256(b''.join((pasta/n).read_bytes() for n in nomes)).hexdigest()[:10]
+    index = pasta/'index.html'
+    html = index.read_text(encoding='utf-8')
+    novo = html
+    for nome in nomes:
+        novo, n = re.subn(rf'(["\']){re.escape(nome)}(\?v=[^"\'\s]*)?(["\'])', rf'\g<1>{nome}?v={resumo}\g<3>', novo)
+        if n != 1:
+            raise ErroPainel(f'{nome} deve aparecer exatamente uma vez em index.html.')
+    if novo != html:
+        index.write_text(novo, encoding='utf-8')
+    return resumo
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description='Gera o JSON do painel a partir de um snapshot do ISP.')
     parser.add_argument('--csv', type=Path, help='Snapshot do CSV municipal; padrão: coleta real mais recente.')
@@ -362,9 +378,10 @@ def main() -> int:
     temporario = args.saida.with_suffix('.tmp')
     temporario.write_text(json.dumps(painel, ensure_ascii=False, separators=(',', ':'))+'\n', encoding='utf-8')
     temporario.replace(args.saida)
+    versao = versionar_arquivos(args.saida.parent.parent)
     r = painel['recorte']
     print(f'Painel gerado: {len(painel["indicadores"])} indicadores, {r["inicio"]} a {r["fim"]}, '
-          f'{len(r["meses_provisorios"])} meses provisórios → {args.saida}')
+          f'{len(r["meses_provisorios"])} meses provisórios → {args.saida} (versão dos arquivos {versao})')
     return 0
 
 

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Violência registrada no Rio de Janeiro — painel de alerta</title>
   <meta name="description" content="Painel independente com os registros mensais de segurança pública da cidade do Rio de Janeiro, a partir dos dados oficiais do ISP-RJ, com tendências, alertas e previsão de roubo de rua.">
-  <link rel="stylesheet" href="estilo.css">
+  <link rel="stylesheet" href="estilo.css?v=714145396a">
   <script>
     (function () {
       try {
@@ -17,11 +17,20 @@
 </head>
 <body>
   <div class="viz-root">
-    <header class="topo">
-      <div class="topo__barra">
-        <span class="sobretitulo">Painel de alerta · Segurança pública</span>
-        <button type="button" class="botao-tema" id="botao-tema" aria-label="Alternar tema claro e escuro">Tema</button>
+    <nav class="navegacao" aria-label="Seções do painel">
+      <a class="navegacao__marca" href="#topo">Rio · Segurança em dados</a>
+      <div class="navegacao__links">
+        <a href="#t-resumo">Resumo</a>
+        <a href="#t-mapa">Mapa</a>
+        <a href="#t-mudancas">Mudanças</a>
+        <a href="#explorar">Explorar</a>
+        <a href="#t-previsao">Previsão</a>
+        <a href="#t-leitura">Como ler</a>
       </div>
+      <button type="button" class="botao-tema" id="botao-tema" aria-label="Alternar tema claro e escuro">Tema</button>
+    </nav>
+    <header class="topo" id="topo">
+      <span class="sobretitulo">Painel de alerta · Segurança pública</span>
       <h1>Violência registrada na cidade do Rio de Janeiro</h1>
       <p class="subtitulo" id="subtitulo">Carregando dados…</p>
       <p class="meta" id="meta"></p>
@@ -29,6 +38,7 @@
 
     <main>
       <section aria-labelledby="t-resumo" class="secao">
+        <p class="secao__numero">01 · Resumo</p>
         <h2 id="t-resumo">Últimos 12 meses</h2>
         <p class="lead" id="resumo-frase"></p>
         <div class="tiles" id="tiles"></div>
@@ -37,6 +47,7 @@
       <section aria-labelledby="t-variacao" class="secao">
         <div class="secao__cabeca">
           <div>
+            <p class="secao__numero">02 · Variação</p>
             <h2 id="t-variacao">O que subiu e o que caiu</h2>
             <p class="descricao" id="variacao-descricao"></p>
           </div>
@@ -48,7 +59,89 @@
         </div>
       </section>
 
+      <section aria-labelledby="t-mapa" class="secao">
+        <p class="secao__numero">03 · Mapa</p>
+        <h2 id="t-mapa">Onde os registros acontecem</h2>
+        <p class="lead">A capital é dividida em 41 áreas de delegacia (CISP). Escolha um tipo de registro e uma forma de leitura; passe o mouse sobre uma área para ver todos os tipos de crime registrados nela.</p>
+        <div class="filtros">
+          <label class="campo">
+            <span>Tipo de registro</span>
+            <select id="mapa-indicador"></select>
+          </label>
+          <div class="segmentado" role="group" aria-label="Forma de leitura do mapa" id="mapa-metrica">
+            <button type="button" data-valor="total" aria-pressed="true">Registros</button>
+            <button type="button" data-valor="taxa" aria-pressed="false">Por 100 mil hab.</button>
+            <button type="button" data-valor="variacao" aria-pressed="false">Variação</button>
+          </div>
+        </div>
+        <div class="cartao cartao--mapa">
+          <div class="mapa-layout">
+            <div class="mapa-coluna">
+              <div class="cartao__titulo">
+                <h3 id="mapa-titulo"></h3>
+                <p class="descricao" id="mapa-subtitulo"></p>
+              </div>
+              <div class="mapa" id="mapa">Carregando mapa…</div>
+              <div class="legenda mapa-legenda" id="mapa-legenda"></div>
+              <div class="mapa-leitura">
+                <h4>Como ler o mapa</h4>
+                <p><strong>Registros</strong> mostram onde há mais ocorrências, e por isso favorecem áreas grandes e populosas.</p>
+                <p><strong>Por 100 mil habitantes</strong> ajusta pelo número de moradores, mas exagera áreas de comércio e turismo, onde circula muito mais gente do que mora.</p>
+                <p><strong>Variação</strong> compara os últimos 12 meses com os 12 anteriores; áreas com menos de 100 casos ficam hachuradas.</p>
+                <p class="nota">As cores dividem as áreas em cinco faixas com o mesmo número de áreas. A área é a da delegacia que registrou, não necessariamente o local exato do fato.</p>
+              </div>
+            </div>
+            <aside class="mapa-detalhe" id="mapa-detalhe" aria-live="polite"></aside>
+          </div>
+        </div>
+        <details class="tabela-detalhe">
+          <summary id="tabela-mapa-resumo">Ver as 41 áreas em tabela</summary>
+          <div class="tabela-rolagem"><table id="tabela-mapa"></table></div>
+        </details>
+      </section>
+
+      <section aria-labelledby="t-mudancas" class="secao">
+        <p class="secao__numero">04 · Mudanças de padrão</p>
+        <h2 id="t-mudancas">O crime mudou de forma?</h2>
+        <p class="lead" id="mudancas-lead"></p>
+        <div class="cartao">
+          <div class="cartao__titulo">
+            <h3>Roubos, furtos e golpes desde 2014</h3>
+            <p class="descricao">Índice com 2019 igual a 100: mostra quanto cada grupo cresceu ou caiu em relação ao último ano antes da pandemia. As linhas não somam e têm escalas absolutas muito diferentes.</p>
+          </div>
+          <div class="legenda" id="legenda-indice"></div>
+          <div class="grafico" id="grafico-indice"></div>
+          <details class="tabela-detalhe tabela-detalhe--interna">
+            <summary>Ver os totais anuais</summary>
+            <div class="tabela-rolagem"><table id="tabela-indice"></table></div>
+          </details>
+        </div>
+        <div class="achados" id="achados"></div>
+        <div class="cartao conclusao">
+          <h3>O que dá e o que não dá para concluir</h3>
+          <div class="colunas">
+            <div>
+              <h4>Os dados sustentam</h4>
+              <ul>
+                <li>Uma recomposição clara: menos crimes com abordagem violenta, mais crimes sem contato e mais golpes.</li>
+                <li>Um degrau simultâneo no fim de 2021 apenas nos registros sem violência, típico de mudança na forma de registrar.</li>
+                <li>Que mudanças de lei e decisões judiciais alteram as séries, às vezes por definição (feminicídio) e às vezes por comportamento (letalidade policial).</li>
+              </ul>
+            </div>
+            <div>
+              <h4>Os dados não provam</h4>
+              <ul>
+                <li>Que os mesmos autores trocaram o roubo pelo golpe: os registros não identificam autoria.</li>
+                <li>Quanto do aumento é crime novo e quanto é registro mais fácil: seria preciso comparar com pesquisas de vitimização.</li>
+                <li>A causa de cada variação. Os fatos citados coincidem no tempo, mas coincidência não é efeito.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section aria-labelledby="t-explorar" class="secao" id="explorar">
+        <p class="secao__numero">05 · Explorar</p>
         <h2 id="t-explorar">Explore um indicador</h2>
         <div class="filtros">
           <label class="campo">
@@ -89,6 +182,7 @@
       </section>
 
       <section aria-labelledby="t-previsao" class="secao">
+        <p class="secao__numero">06 · Previsão</p>
         <h2 id="t-previsao">Previsão de roubo de rua</h2>
         <p class="lead" id="previsao-lead"></p>
         <div class="tiles tiles--3" id="previsao-tiles"></div>
@@ -113,6 +207,7 @@
       </section>
 
       <section aria-labelledby="t-leitura" class="secao secao--texto">
+        <p class="secao__numero">07 · Metodologia</p>
         <h2 id="t-leitura">Como ler este painel</h2>
         <div class="colunas">
           <div>
@@ -126,19 +221,19 @@
               <li><strong>Registro não é ocorrência.</strong> Os dados contam o que foi registrado na polícia. Crimes pouco denunciados, como estupro e furtos, ficam subestimados, e mudanças na disposição de registrar também alteram as séries.</li>
               <li><strong>Os meses mais recentes são provisórios</strong> (fase 2) e ainda podem ser revisados pelo ISP. No gráfico, aparecem em linha tracejada.</li>
               <li><strong>O mês é o do registro</strong>, não necessariamente o do fato.</li>
-              <li><strong>Não há taxas por habitante</strong>, por isso o painel não compara municípios nem calcula risco individual.</li>
+              <li><strong>Taxas por habitante só no mapa</strong>, com a população estimada pelo ISP para cada área. Elas não medem risco individual e exageram áreas onde circula muito mais gente do que mora.</li>
               <li><strong>Indicadores não são somados</strong> em um “índice de violência”: eles têm unidades e definições diferentes.</li>
               <li><strong>Mudanças de definição</strong> bloqueiam comparações que as atravessam. Nesses casos o painel mostra a série, mas não calcula a variação.</li>
             </ul>
           </div>
         </div>
-        <p class="nota">Projeto independente e sem vínculo com o ISP. Os valores publicados pela fonte são preservados sem correção. Metodologia completa e código: <a href="https://github.com/ricardofrugoni/predicao-seguranca-rio">repositório do projeto</a>. Dados usados neste painel: <a href="dados/painel.json" download>painel.json</a>.</p>
+        <p class="nota">Projeto independente e sem vínculo com o ISP. Os valores publicados pela fonte são preservados sem correção. Metodologia completa e código: <a href="https://github.com/ricardofrugoni/predicao-seguranca-rio">repositório do projeto</a>. Dados usados neste painel: <a href="dados/painel.json" download>painel.json</a> e <a href="dados/mapa.json" download>mapa.json</a>.</p>
       </section>
     </main>
 
     <footer class="rodape" id="rodape"></footer>
   </div>
   <div class="tooltip" id="tooltip" role="status" aria-live="polite" hidden></div>
-  <script src="app.js"></script>
+  <script src="app.js?v=714145396a"></script>
 </body>
 </html>

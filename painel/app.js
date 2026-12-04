@@ -124,6 +124,9 @@
     if (n > 30) {
       const anosPasso = Math.max(1, Math.ceil(minPx / (12 * passoX)));
       meses.forEach((mes, i) => { if (mes.endsWith('-01') && (+mes.slice(0, 4)) % anosPasso === 0) rotulos.push([i, mes.slice(0, 4)]); });
+    } else if (cfg.rotuloX) {
+      const k = Math.max(1, Math.ceil(minPx / (passoX || minPx)));
+      meses.forEach((mes, i) => { if ((n - 1 - i) % k === 0) rotulos.push([i, cfg.rotuloX(i)]); });
     } else {
       const k = [1, 2, 3, 6, 12].find((k) => k * passoX >= minPx) || 12;
       meses.forEach((mes, i) => { if ((+mes.slice(5) - 1) % k === 0) rotulos.push([i, rotMesCurto(mes)]); });
@@ -174,7 +177,7 @@
         for (const f of escolhidos) {
           svg.append(sv('circle', { cx: x(f.i), cy: y(f.v), r: 4, 'stroke-width': 2 }, { fill: f.s.cor, stroke: 'var(--superficie)' }));
           const t = sv('text', { x: x(f.i) + 9, y: y(f.v) + 4, class: 'rotulo-fim' });
-          t.textContent = fmt(f.v) + (f.s.sufixo ? ' ' + f.s.sufixo : '');
+          t.textContent = (f.s.rotulo || fmt(f.v)) + (f.s.sufixo ? ' ' + f.s.sufixo : '');
           svg.append(t);
         }
       }
@@ -194,11 +197,11 @@
         const v = s.valores[i];
         if (v === null) { pontos[k].setAttribute('visibility', 'hidden'); return; }
         pontos[k].setAttribute('cx', x(i)); pontos[k].setAttribute('cy', y(v)); pontos[k].setAttribute('visibility', 'visible');
-        linhas.push({ cor: s.cor, valor: fmt(v), nome: s.nome, tracejada: s.provisorio && s.provisorio[i] });
+        linhas.push({ cor: s.cor, valor: s.formato ? s.formato(v, i) : fmt(v), nome: s.nome, tracejada: s.provisorio && s.provisorio[i] });
       });
       if (!linhas.length) linhas.push({ cor: 'transparent', valor: '—', nome: 'sem dado' });
       const extra = cfg.extraTooltip ? cfg.extraTooltip(i) : null;
-      mostrarTip(cx, cy, rotMes(meses[i]), linhas, extra);
+      mostrarTip(cx, cy, cfg.tituloTip ? cfg.tituloTip(i) : rotMes(meses[i]), linhas, extra);
     }
     function limpar() {
       atual = -1; cruz.setAttribute('visibility', 'hidden');
@@ -646,9 +649,342 @@
     t.append(tb);
   }
 
+  // ---------- mudanças de padrão (achados) ----------
+  const totalAnual = (id, ano) => {
+    const a = indicador(id).anuais.find((x) => x.ano === ano);
+    return a && a.completo && !a.mistura_definicoes ? a.total : null;
+  };
+  function mediaMeses(id, de, ate) {
+    const i0 = D.meses.indexOf(de), i1 = D.meses.indexOf(ate);
+    if (i0 < 0 || i1 < 0) return null;
+    const v = D.series[id].slice(i0, i1 + 1);
+    return v.includes(null) ? null : v.reduce((a, b) => a + b, 0) / v.length;
+  }
+  const pctEntre = (a, b) => (a && b !== null ? 100 * (b / a - 1) : null);
+  const fmtIdx = (v) => nf.format(Math.round(v));
+
+  function renderMudancas() {
+    const BASE = 2019;
+    const anos = indicador('total_roubos').anuais.filter((a) => a.completo).map((a) => a.ano);
+    const ultimo = anos[anos.length - 1];
+    const box = $('achados');
+    if (!box) return;
+    box.replaceChildren();
+    $('mudancas-lead').textContent =
+      `Entre ${BASE} e ${ultimo}, o perfil do que é registrado na cidade mudou: menos roubos, que envolvem ameaça ou violência, ` +
+      `e muito mais golpes e furtos. Os números abaixo comparam anos completos; ${ultimo + 1} ainda está em andamento.`;
+
+    const achado = (titulo, numero, legenda, texto) => box.append(el('article', { class: 'achado' },
+      el('h3', { texto: titulo }),
+      el('p', { class: 'achado__numero', texto: numero }),
+      el('p', { class: 'achado__legenda', texto: legenda }),
+      el('p', { texto: texto })));
+
+    const est0 = totalAnual('estelionato', BASE), est1 = totalAnual('estelionato', ultimo);
+    const degrauAntes = mediaMeses('estelionato', '2021-03', '2021-10');
+    const degrauDepois = mediaMeses('estelionato', '2022-01', '2022-06');
+    const fcAntes = mediaMeses('furto_celular', '2021-03', '2021-10'), fcDepois = mediaMeses('furto_celular', '2022-01', '2022-06');
+    const rtAntes = mediaMeses('roubo_transeunte', '2021-03', '2021-10'), rtDepois = mediaMeses('roubo_transeunte', '2022-01', '2022-06');
+    achado('Os golpes triplicaram', `${nf.format(est0)} → ${nf.format(est1)}`,
+      `estelionatos registrados por ano, ${BASE} e ${ultimo} (${fmtPct(pctEntre(est0, est1))})`,
+      `O crescimento não foi gradual. A média mensal passou de ${fmt(degrauAntes)} (mar–out/2021) para ${fmt(degrauDepois)} ` +
+      `(jan–jun/2022), um degrau de ${fmtPct(pctEntre(degrauAntes, degrauDepois))} em poucos meses. No mesmo intervalo o furto de celular ` +
+      `subiu ${fmtPct(pctEntre(fcAntes, fcDepois))}, enquanto o roubo a transeunte ficou em ${fmtPct(pctEntre(rtAntes, rtDepois))}. ` +
+      'Quando só os crimes sem violência saltam juntos, a explicação mais provável é uma mudança na forma ou na facilidade de registrar, somada à tendência real de fraudes digitais.');
+
+    const rt0 = totalAnual('roubo_transeunte', BASE), rt1 = totalAnual('roubo_transeunte', ultimo);
+    const tr0 = totalAnual('total_roubos', BASE), tr1 = totalAnual('total_roubos', ultimo);
+    achado('O roubo na rua caiu e não voltou', fmtPct(pctEntre(rt0, rt1)),
+      `roubos a transeunte, ${BASE} → ${ultimo} (${nf.format(rt0)} → ${nf.format(rt1)})`,
+      `A queda começou com o isolamento de 2020 e, ao contrário de outros crimes, não se reverteu. O total de roubos ficou ` +
+      `${fmtPct(pctEntre(tr0, tr1))} abaixo de ${BASE}. É o maior argumento a favor de uma mudança de modalidade: menos abordagem com ameaça, mais subtração sem contato e mais fraude.`);
+
+    const rc0 = totalAnual('roubo_celular', BASE), rc1 = totalAnual('roubo_celular', ultimo);
+    const fc0 = totalAnual('furto_celular', BASE), fc1 = totalAnual('furto_celular', ultimo);
+    achado('O celular continua sendo o alvo', `×${(fc1 / fc0).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}`,
+      `furtos de celular, ${BASE} → ${ultimo} (${nf.format(fc0)} → ${nf.format(fc1)})`,
+      `O roubo de celular também voltou a crescer (${fmtPct(pctEntre(rc0, rc1))}). O aparelho dá acesso a contas bancárias e ao Pix, ` +
+      'o que liga o furto de celular ao golpe que vem depois. É uma hipótese coerente com os dados, mas o ISP não publica essa relação caso a caso.');
+
+    const hp0 = totalAnual('hom_por_interv_policial', BASE), hp21 = totalAnual('hom_por_interv_policial', 2021);
+    const hp24 = totalAnual('hom_por_interv_policial', 2024), hp1 = totalAnual('hom_por_interv_policial', ultimo);
+    achado('Decisões judiciais e leis aparecem nos dados', `${nf.format(hp0)} → ${nf.format(hp21)}`,
+      `mortes por intervenção de agente do Estado em ${BASE} e 2021; ${nf.format(hp24)} em 2024 e ${nf.format(hp1)} em ${ultimo}`,
+      'A queda a partir de 2020 coincide com as restrições a operações policiais em comunidades determinadas pelo STF (ADPF 635, junho/2020), ' +
+      'e aconteceu mesmo com a definição ampliada em fev/2020. Já o feminicídio passou a ser contado separadamente em out/2024, depois que a ' +
+      'Lei 14.994/2024 o tornou crime autônomo: ali a série muda por definição, não por comportamento.');
+
+    const am0 = totalAnual('ameaca', BASE), am1 = totalAnual('ameaca', ultimo);
+    const es0 = totalAnual('estupro', BASE), es1 = totalAnual('estupro', ultimo);
+    const pd0 = totalAnual('pessoas_desaparecidas', BASE), pd1 = totalAnual('pessoas_desaparecidas', ultimo);
+    achado('A violência entre pessoas não diminuiu', fmtPct(pctEntre(am0, am1)),
+      `ameaças registradas, ${BASE} → ${ultimo}`,
+      `Estupro (${fmtPct(pctEntre(es0, es1))}) e pessoas desaparecidas (${fmtPct(pctEntre(pd0, pd1))}) também estão acima de ${BASE}. ` +
+      'São crimes historicamente subnotificados: parte do aumento pode refletir mais disposição de registrar, o que também é um dado relevante.');
+
+    const hc0 = totalAnual('hom_culposo', BASE), hc1 = totalAnual('hom_culposo', ultimo);
+    achado('Mais mortes no trânsito', fmtPct(pctEntre(hc0, hc1)),
+      `homicídios culposos, ${BASE} → ${ultimo} (${nf.format(hc0)} → ${nf.format(hc1)})`,
+      'A série sobe todos os anos desde 2022 e não tem relação com a criminalidade patrimonial. ' +
+      'Coincide com o aumento de motocicletas e de entregas por aplicativo, mas os dados do ISP não informam o tipo de veículo envolvido.');
+
+    // gráfico de índice
+    const series = [
+      ['total_roubos', 'Total de roubos', 'Roubos', 'var(--serie-1)'],
+      ['total_furtos', 'Total de furtos', 'Furtos', 'var(--serie-2)'],
+      ['estelionato', 'Estelionato (golpes)', 'Golpes', 'var(--serie-3)'],
+    ].map(([id, nome, curto, cor]) => {
+      const base = totalAnual(id, BASE);
+      const totais = anos.map((a) => totalAnual(id, a));
+      const valores = totais.map((t) => (t === null ? null : 100 * t / base));
+      const ultimoV = valores[valores.length - 1];
+      return { id, nome, cor, valores, rotulo: `${curto} ${fmtIdx(ultimoV)}`, formato: (v, i) => `${fmtIdx(v)} (${fmt(totais[i])} registros)` };
+    });
+    $('legenda-indice').replaceChildren(...series.map((s) => {
+      const k = el('span', { class: 'chave-linha' }); k.style.borderTopColor = s.cor;
+      return el('span', { class: 'legenda__item' }, k, el('span', { texto: s.nome }));
+    }));
+    graficoLinhas($('grafico-indice'), {
+      meses: anos.map((a) => `${a}-01`), series, altura: 300,
+      rotuloX: (i) => String(anos[i]), tituloTip: (i) => `${anos[i]} · índice ${BASE} = 100`,
+      ariaLabel: `Índice ${BASE} igual a 100 para total de roubos, total de furtos e estelionato, de ${anos[0]} a ${ultimo}.`,
+    });
+    const tab = $('tabela-indice');
+    tab.replaceChildren();
+    tab.append(el('thead', {}, el('tr', {}, el('th', { texto: 'Ano' }), ...series.map((s) => el('th', { texto: s.nome })))));
+    const tb = el('tbody');
+    anos.forEach((a, i) => tb.append(el('tr', {}, el('td', { texto: String(a) }),
+      ...series.map((s) => el('td', { texto: `${fmt(totalAnual(s.id, a))} (${fmtIdx(s.valores[i])})` })))));
+    tab.append(tb);
+  }
+
+  // ---------- mapa por área ----------
+  let MAPA = null;
+  const estMapa = { indicador: 'roubo_rua', metrica: 'total', fixa: null, foco: null };
+  const NOMES_METRICA = { total: 'Registros em 12 meses', taxa: 'Por 100 mil habitantes', variacao: 'Variação em 12 meses' };
+
+  function valorMetrica(area) {
+    const it = area.indicadores[estMapa.indicador];
+    if (!it || it.total === null || it.total === undefined) return null;
+    if (estMapa.metrica === 'total') return it.total;
+    if (estMapa.metrica === 'taxa') return it.taxa ?? null;
+    return it.estado === 'comparavel' && !it.contagem_baixa ? it.variacao_pct : null;
+  }
+  function textoMetrica(area) {
+    const it = area.indicadores[estMapa.indicador], v = valorMetrica(area);
+    if (estMapa.metrica === 'total') return fmt(v);
+    if (estMapa.metrica === 'taxa') return v === null ? 'taxa não calculada (poucos moradores)' : nf.format(v);
+    if (v !== null) return fmtPct(v);
+    return it.estado !== 'comparavel' ? `sem comparação: ${it.motivo}` : 'poucos casos para comparar';
+  }
+
+  function classesMapa() {
+    if (estMapa.metrica === 'variacao') {
+      return {
+        cortes: [-15, -5, 5, 15],
+        cor: (v) => `var(--div-${v <= -15 ? 1 : v <= -5 ? 2 : v < 5 ? 3 : v < 15 ? 4 : 5})`,
+        legenda: ['queda de 15% ou mais', 'queda de 5% a 15%', 'estável (±5%)', 'alta de 5% a 15%', 'alta de 15% ou mais'],
+      };
+    }
+    const vals = MAPA.areas.map(valorMetrica).filter((v) => v !== null).sort((a, b) => a - b);
+    const q = (p) => vals[Math.min(vals.length - 1, Math.floor(p * vals.length))];
+    const cortes = [...new Set([0.2, 0.4, 0.6, 0.8].map(q))];
+    const f = estMapa.metrica === 'taxa' ? (v) => nf.format(Math.round(v)) : fmt;
+    const legenda = cortes.map((c, i) => (i === 0 ? `abaixo de ${f(c)}` : `${f(cortes[i - 1])} a ${f(c)}`));
+    legenda.push(`${f(cortes[cortes.length - 1])} ou mais`);
+    return {
+      cortes,
+      cor: (v) => `var(--seq-${Math.min(5, 1 + cortes.filter((c) => v >= c).length + (5 - legenda.length))})`,
+      legenda, deslocamento: 5 - legenda.length,
+    };
+  }
+
+  function renderSeletorMapa() {
+    const sel = $('mapa-indicador');
+    sel.replaceChildren();
+    for (const g of D.grupos) {
+      const og = el('optgroup', { label: g.nome });
+      for (const i of D.indicadores.filter((x) => x.grupo === g.id)) og.append(el('option', { value: i.id, texto: i.nome }));
+      sel.append(og);
+    }
+    sel.value = estMapa.indicador;
+    sel.addEventListener('change', () => { estMapa.indicador = sel.value; desenharMapa(); });
+    $('mapa-metrica').addEventListener('click', (e) => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      estMapa.metrica = b.dataset.valor;
+      for (const x of $('mapa-metrica').querySelectorAll('button')) x.setAttribute('aria-pressed', String(x === b));
+      desenharMapa();
+    });
+  }
+
+  function desenharMapa() {
+    const ind = indicador(estMapa.indicador);
+    const cls = classesMapa();
+    const svg = sv('svg', { viewBox: `0 0 ${MAPA.svg.largura} ${MAPA.svg.altura}`, class: 'mapa-svg', role: 'group',
+      'aria-label': `Mapa das 41 áreas policiais da capital: ${ind.nome}, ${NOMES_METRICA[estMapa.metrica].toLowerCase()}.` });
+    const defs = sv('defs');
+    const pad = sv('pattern', { id: 'hachura', width: 6, height: 6, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' });
+    pad.append(sv('rect', { width: 6, height: 6 }, { fill: 'var(--sem-dado)' }), sv('line', { x1: 0, y1: 0, x2: 0, y2: 6, 'stroke-width': 1.5 }, { stroke: 'var(--eixo)' }));
+    defs.append(pad);
+    svg.append(defs);
+    const contorno = sv('path', { class: 'mapa-contorno', 'pointer-events': 'none' });
+    for (const area of MAPA.areas) {
+      const v = valorMetrica(area);
+      const path = sv('path', { d: area.caminho, class: 'mapa-area', tabindex: 0, 'fill-rule': 'evenodd',
+        'aria-label': `${area.nome}, ${area.bairros}: ${textoMetrica(area)}` },
+        { fill: v === null ? 'url(#hachura)' : cls.cor(v) });
+      const ativar = (e) => {
+        estMapa.foco = area.id;
+        contorno.setAttribute('d', area.caminho);
+        renderDetalheArea(area);
+        if (e && e.clientX !== undefined) {
+          mostrarTip(e.clientX, e.clientY, `${area.nome} · ${area.bairros}`,
+            [{ cor: 'transparent', valor: textoMetrica(area), nome: '' }], `${ind.nome} — ${NOMES_METRICA[estMapa.metrica].toLowerCase()}`);
+        }
+      };
+      path.addEventListener('pointermove', ativar);
+      path.addEventListener('focus', () => ativar());
+      path.addEventListener('pointerleave', () => { esconderTip(); });
+      path.addEventListener('click', () => { estMapa.fixa = estMapa.fixa === area.id ? null : area.id; ativar(); atualizarFixa(); });
+      path.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); path.dispatchEvent(new Event('click')); } });
+      svg.append(path);
+    }
+    svg.append(contorno);
+    svg.addEventListener('pointerleave', () => {
+      esconderTip();
+      const fixa = MAPA.areas.find((a) => a.id === estMapa.fixa);
+      contorno.setAttribute('d', fixa ? fixa.caminho : '');
+      renderDetalheArea(fixa || null);
+    });
+    $('mapa').replaceChildren(svg);
+    function atualizarFixa() {
+      $('mapa').classList.toggle('mapa--fixado', estMapa.fixa !== null);
+    }
+    atualizarFixa();
+    const fixa = MAPA.areas.find((a) => a.id === estMapa.fixa);
+    if (fixa) contorno.setAttribute('d', fixa.caminho);
+
+    // legenda
+    const leg = $('mapa-legenda');
+    leg.replaceChildren();
+    cls.legenda.forEach((t, i) => {
+      const n = estMapa.metrica === 'variacao' ? i + 1 : i + 1 + (cls.deslocamento || 0);
+      const k = el('span', { class: 'mapa-legenda__cor' }); k.style.background = `var(--${estMapa.metrica === 'variacao' ? 'div' : 'seq'}-${n})`;
+      leg.append(el('span', { class: 'legenda__item' }, k, el('span', { texto: t })));
+    });
+    const kh = el('span', { class: 'mapa-legenda__cor mapa-legenda__cor--hachura' });
+    leg.append(el('span', { class: 'legenda__item' }, kh, el('span', {
+      texto: estMapa.metrica === 'variacao' ? 'sem comparação ou menos de 100 casos' : estMapa.metrica === 'taxa' ? 'taxa não calculada' : 'sem dado' })));
+
+    $('mapa-titulo').textContent = `${ind.nome}: ${NOMES_METRICA[estMapa.metrica].toLowerCase()}`;
+    const j = MAPA.janela;
+    $('mapa-subtitulo').textContent = estMapa.metrica === 'variacao'
+      ? `${rotMes(j.atual[0])}–${rotMes(j.atual[1])} contra ${rotMes(j.anterior[0])}–${rotMes(j.anterior[1])}, por área de delegacia (CISP).`
+      : `Soma de ${rotMes(j.atual[0])} a ${rotMes(j.atual[1])}, por área de delegacia (CISP).` +
+        (estMapa.metrica === 'taxa' ? ` População estimada pelo ISP em ${rotMes(MAPA.populacao_referencia)}.` : '');
+    if (!estMapa.fixa) renderDetalheArea(null);
+    else renderDetalheArea(fixa);
+    renderTabelaMapa();
+  }
+
+  function ranking() {
+    return MAPA.areas.map((a) => ({ a, v: valorMetrica(a) })).filter((x) => x.v !== null).sort((x, y) => y.v - x.v);
+  }
+
+  function renderDetalheArea(area) {
+    const box = $('mapa-detalhe');
+    box.replaceChildren();
+    const ind = indicador(estMapa.indicador);
+    if (!area) {
+      const r = ranking();
+      const topo = estMapa.metrica === 'variacao' ? 'Maiores altas' : 'Áreas com os maiores valores';
+      box.append(el('p', { class: 'mapa-detalhe__dica', texto: 'Passe o mouse sobre uma área (ou toque nela) para ver todos os tipos de registro. Clique para fixar.' }),
+        el('h3', { texto: topo }), el('p', { class: 'descricao', texto: `${ind.nome} — ${NOMES_METRICA[estMapa.metrica].toLowerCase()}` }));
+      const lista = el('ol', { class: 'mapa-ranking' });
+      const max = Math.max(...r.map((x) => Math.abs(x.v)), 1);
+      for (const { a, v } of r.slice(0, 8)) {
+        const barra = el('span', { class: 'mapa-ranking__barra' });
+        barra.style.width = `${Math.max(2, 100 * Math.abs(v) / max)}%`;
+        barra.style.background = estMapa.metrica === 'variacao' ? (v >= 0 ? 'var(--aumento)' : 'var(--reducao)') : 'var(--serie-1)';
+        lista.append(el('li', {},
+          el('button', { type: 'button', class: 'mapa-ranking__botao', onclick: () => { estMapa.fixa = a.id; desenharMapa(); } },
+            el('span', { class: 'mapa-ranking__nome', texto: `${a.nome} · ${a.bairros}` }),
+            el('span', { class: 'mapa-ranking__linha' }, barra, el('strong', { texto: textoMetrica(a) })))));
+      }
+      box.append(lista);
+      return;
+    }
+    const cab = el('div', { class: 'mapa-detalhe__cabeca' },
+      el('p', { class: 'sobretitulo', texto: `${area.nome} · AISP ${area.aisp}` }),
+      el('h3', { texto: area.bairros }),
+      el('p', { class: 'descricao', texto: `${nf.format(area.populacao)} moradores (estimativa ${rotMes(MAPA.populacao_referencia)})` +
+        (Number.isFinite(area.area_km2) ? ` · ${area.area_km2.toLocaleString('pt-BR')} km²` : '') }));
+    if (estMapa.fixa === area.id) cab.append(el('button', { type: 'button', class: 'botao-texto', texto: 'Soltar área', onclick: () => { estMapa.fixa = null; desenharMapa(); } }));
+    box.append(cab);
+    if (!area.taxa_disponivel) box.append(el('p', { class: 'nota', texto: 'Área com poucos moradores e grande circulação de pessoas: a taxa por habitante não representa o risco e não é calculada.' }));
+    const tabela = el('table', { class: 'mapa-tipos' });
+    tabela.append(el('caption', { class: 'visualmente-oculto', texto: `Todos os tipos de registro em ${area.nome}` }));
+    tabela.append(el('thead', {}, el('tr', {}, el('th', { scope: 'col', texto: 'Tipo' }), el('th', { scope: 'col', texto: '12 meses' }),
+      el('th', { scope: 'col', texto: '/100 mil' }), el('th', { scope: 'col', texto: 'Var.' }))));
+    const tb = el('tbody');
+    for (const g of D.grupos) {
+      tb.append(el('tr', { class: 'mapa-tipos__grupo' }, el('th', { scope: 'colgroup', colspan: 4, texto: g.nome })));
+      for (const i of D.indicadores.filter((x) => x.grupo === g.id)) {
+        const it = area.indicadores[i.id];
+        let varTxt = '—', varCls = '';
+        if (it.estado === 'comparavel' && it.variacao_pct !== null && it.variacao_pct !== undefined) {
+          varTxt = fmtPct(it.variacao_pct) + (it.contagem_baixa ? '*' : '');
+          varCls = it.contagem_baixa ? 'var--estavel' : `var--${it.classe}`;
+        }
+        const linha = el('tr', { class: i.id === estMapa.indicador ? 'ativa' : '', tabindex: 0,
+          title: it.estado !== 'comparavel' ? `Sem comparação: ${it.motivo}` : (it.contagem_baixa ? 'Poucos casos: o percentual oscila muito' : '') },
+          el('th', { scope: 'row', texto: i.nome }), el('td', { texto: fmt(it.total) }),
+          el('td', { texto: it.taxa === undefined ? '—' : nf.format(Math.round(it.taxa)) }),
+          el('td', { class: varCls, texto: varTxt }));
+        const escolher = () => { estMapa.indicador = i.id; $('mapa-indicador').value = i.id; estMapa.fixa = area.id; desenharMapa(); };
+        linha.addEventListener('click', escolher);
+        linha.addEventListener('keydown', (e) => { if (e.key === 'Enter') escolher(); });
+        tb.append(linha);
+      }
+    }
+    tabela.append(tb);
+    box.append(tabela);
+    box.append(el('p', { class: 'nota', texto: '* menos de 100 casos: o percentual oscila muito. Clique em um tipo para pintá-lo no mapa.' }));
+  }
+
+  function renderTabelaMapa() {
+    const t = $('tabela-mapa');
+    t.replaceChildren();
+    t.append(el('thead', {}, el('tr', {}, ...['Área', 'Bairros', 'Registros (12 meses)', 'Por 100 mil hab.', 'Variação'].map((x) => el('th', { texto: x })))));
+    const tb = el('tbody');
+    for (const a of MAPA.areas.slice().sort((x, y) => (y.indicadores[estMapa.indicador].total || 0) - (x.indicadores[estMapa.indicador].total || 0))) {
+      const it = a.indicadores[estMapa.indicador];
+      tb.append(el('tr', {}, el('td', { texto: a.nome }), el('td', { texto: a.bairros }), el('td', { texto: fmt(it.total) }),
+        el('td', { texto: it.taxa === undefined ? '—' : nf.format(Math.round(it.taxa)) }),
+        el('td', { texto: it.estado === 'comparavel' ? fmtPct(it.variacao_pct) : 'sem comparação' })));
+    }
+    t.append(tb);
+    $('tabela-mapa-resumo').textContent = `Ver as 41 áreas em tabela (${indicador(estMapa.indicador).nome})`;
+  }
+
+  async function iniciarMapa() {
+    try {
+      const resp = await fetch('dados/mapa.json', { cache: 'no-cache' });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      MAPA = await resp.json();
+    } catch (e) {
+      $('mapa').textContent = 'Não foi possível carregar o mapa.';
+      return;
+    }
+    renderSeletorMapa();
+    desenharMapa();
+  }
+
   function renderGraficos() {
     renderExplorador();
     renderPrevisao();
+    renderMudancas();
   }
 
   function configurarTema() {
@@ -677,6 +1013,7 @@
     renderDivergente();
     renderSeletor();
     renderGraficos();
+    iniciarMapa();
     let largura = window.innerWidth, espera;
     window.addEventListener('resize', () => {
       clearTimeout(espera);

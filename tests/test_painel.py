@@ -175,6 +175,25 @@ class PainelTests(unittest.TestCase):
             with self.assertRaises(p.ErroPainel):
                 p.localizar_coleta_recente(raiz/'vazio')
 
+    def test_versao_dos_arquivos_estaticos_acompanha_o_conteudo(self):
+        with tempfile.TemporaryDirectory() as pasta:
+            raiz = Path(pasta)
+            (raiz/'estilo.css').write_text('a{}', encoding='utf-8')
+            (raiz/'app.js').write_text('1;', encoding='utf-8')
+            (raiz/'index.html').write_text('<link href="estilo.css"><script src="app.js?v=velho"></script>', encoding='utf-8')
+            v1 = p.versionar_arquivos(raiz)
+            html = (raiz/'index.html').read_text(encoding='utf-8')
+            self.assertIn(f'href="estilo.css?v={v1}"', html)
+            self.assertIn(f'src="app.js?v={v1}"', html)
+            self.assertEqual(p.versionar_arquivos(raiz), v1)
+            (raiz/'app.js').write_text('2;', encoding='utf-8')
+            v2 = p.versionar_arquivos(raiz)
+            self.assertNotEqual(v1, v2)
+            self.assertIn(f'app.js?v={v2}', (raiz/'index.html').read_text(encoding='utf-8'))
+            (raiz/'index.html').write_text('<script src="outro.js"></script>', encoding='utf-8')
+            with self.assertRaises(p.ErroPainel):
+                p.versionar_arquivos(raiz)
+
 
 if __name__ == '__main__':
     unittest.main()
