@@ -24,6 +24,7 @@ Painel público e pipeline de dados que organizam os registros oficiais de segur
 9. [Instalação e uso](#9-instalação-e-uso)
 10. [Estrutura do repositório](#10-estrutura-do-repositório)
 11. [Fonte, créditos e correções](#11-fonte-créditos-e-correções)
+12. [Licença](#12-licença)
 
 ## 1. Contexto e finalidade
 
@@ -310,3 +311,16 @@ sdd/, SPEC.md                Especificações e evidências locais (fora do Git)
 Dados: [Instituto de Segurança Pública do Rio de Janeiro (ISP)](https://www.ispdados.rj.gov.br/), publicados como dados abertos. Este é um projeto independente de portfólio, sem vínculo com o ISP ou com o Governo do Estado. Os valores da fonte são reproduzidos sem correção. Interpretações e eventuais erros de tratamento são do autor.
 
 Correções e sugestões podem ser enviadas como [issue no repositório](https://github.com/ricardofrugoni/predicao-seguranca-rio/issues).
+
+## 12. Licença
+
+O projeto usa duas licenças, uma para cada tipo de conteúdo:
+
+| Conteúdo | Licença | Arquivo |
+|---|---|---|
+| Código-fonte (`src/`, `scripts/`, `tests/` e o código do painel) | MIT | [`LICENSE`](LICENSE) |
+| Textos, análises, imagens e dados derivados (`painel/dados/`, `resultados/`, `docs/`, README) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.pt-br) | [`LICENSE-CONTEUDO`](LICENSE-CONTEUDO) |
+
+Ambas permitem reutilizar, adaptar e redistribuir o material, inclusive para fins comerciais, desde que o autor seja citado.
+
+Os dados originais do ISP-RJ não são cobertos por essas licenças. Eles seguem os termos de uso do instituto e devem ser citados como fonte.

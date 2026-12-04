@@ -1,0 +1,33 @@
+Licença do conteúdo: Creative Commons Atribuição 4.0 Internacional (CC BY 4.0)
+
+Copyright (c) 2025-2026 Ricardo Frugoni
+
+Os textos, análises, imagens e dados derivados deste repositório estão
+licenciados sob a Creative Commons Atribuição 4.0 Internacional (CC BY 4.0).
+Isso inclui:
+
+- README.md e demais textos de documentação;
+- os achados e textos explicativos do painel (painel/index.html e painel/app.js,
+  na parte de conteúdo textual);
+- os dados derivados painel/dados/painel.json e painel/dados/mapa.json;
+- os resultados resultados/avaliacao_t2_v1.json;
+- as imagens em docs/.
+
+Você pode copiar, redistribuir, adaptar e usar este conteúdo para qualquer
+finalidade, inclusive comercial, desde que dê o crédito apropriado, indique se
+houve alterações e inclua um link para a licença. Sugestão de crédito:
+
+    Ricardo Frugoni, "Violência registrada no Rio de Janeiro",
+    https://github.com/ricardofrugoni/predicao-seguranca-rio (CC BY 4.0).
+    Dados originais: Instituto de Segurança Pública do Rio de Janeiro (ISP-RJ).
+
+Resumo da licença: https://creativecommons.org/licenses/by/4.0/deed.pt-br
+Texto legal completo: https://creativecommons.org/licenses/by/4.0/legalcode.pt
+
+O código-fonte (programas, scripts e testes) é licenciado separadamente sob a
+licença MIT, no arquivo LICENSE.
+
+Dados de terceiros: os arquivos originais do Instituto de Segurança Pública do
+Rio de Janeiro (ISP-RJ) não são cobertos por nenhuma das licenças deste
+repositório. Eles continuam sujeitos aos termos de uso do ISP-RJ, disponíveis em
+https://www.ispdados.rj.gov.br/, e devem ser citados como fonte.
