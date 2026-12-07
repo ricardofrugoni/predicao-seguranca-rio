@@ -2,7 +2,9 @@
 
 Painel público e pipeline de dados que organizam os registros oficiais de segurança pública da cidade do Rio de Janeiro, publicados pelo Instituto de Segurança Pública (ISP-RJ), para acompanhamento comunitário. O projeto mostra o que aumentou, o que diminuiu e onde os registros se concentram na cidade. Também indica quais comparações não podem ser feitas. Por fim, avalia, com validação temporal, uma previsão de roubos de rua com dois meses de antecedência.
 
-![Painel: resumo dos últimos 12 meses e variação por indicador](docs/painel.png)
+**[Abrir o painel interativo →](https://codex42.ai/projetos/seguranca-rio/)**
+
+[![Painel: resumo dos últimos 12 meses e variação por indicador](docs/painel.png)](https://codex42.ai/projetos/seguranca-rio/)
 
 | Entrega | Local |
 |---|---|
@@ -87,7 +89,7 @@ O painel é um site estático, sem bibliotecas externas, organizado em sete seç
 | 06 Previsão | Previsão oficial vigente de roubo de rua e desempenho histórico do método |
 | 07 Metodologia | Finalidade e o que os números não dizem |
 
-![Mapa por área: roubo de rua nos últimos 12 meses, com o detalhe da 12ª DP (Copacabana e Leme)](docs/mapa.png)
+[![Mapa por área: roubo de rua nos últimos 12 meses, com o detalhe da 12ª DP (Copacabana e Leme)](docs/mapa.png)](https://codex42.ai/projetos/seguranca-rio/#mapa)
 
 Decisões de interface:
 
